@@ -35,12 +35,14 @@ export const HUE: Record<string, string> = {
   "AGENT / MEMORY": "#7fb4ee",
   "AGENT / ORCHESTRATION": "#6d82e8",
   "RETRIEVAL / API": "#17b3b3",
+  "INTERPRETABILITY / LOCAL": "#17b3b3",
 };
 
 const STATUS: Record<Project["status"], string> = {
   SHIPPED: "text-accent-viridian",
   PREPRINT: "text-accent-teal",
   COURSEWORK: "text-text-faint",
+  PROTOTYPE: "text-text-dim",
 };
 
 const ProjectCard = memo(function ProjectCard({

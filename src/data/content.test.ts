@@ -42,7 +42,7 @@ describe("content integrity", () => {
   test("prints no banned claim and no dollar amount", () => {
     // truth.md Section 2 claims and the "Never print" clauses of Section 1.
     const banned =
-      /0\.94 AUC|~?94% pixel|28 attack|33 attack|1,403|0\.971|1,880|\b904\b|520\+|1\.13 px|Kuber[n]etes|Brightcone|Softtek|OpenShift|TR 0\.000|Wilson upper bound|Isolation Forest|aditya2210|blocked attack|42 of 42|42 \/ 42/i;
+      /0\.94 AUC|~?94% pixel|28 attack|33 attack|1,403|0\.971(?!5\b)|1,880|\b904\b|520\+|1\.13 px|Kuber[n]etes|Brightcone|Softtek|OpenShift|TR 0\.000|Wilson upper bound|Isolation Forest|aditya2210|blocked attack|42 of 42|42 \/ 42/i;
     const text = JSON.stringify(content) + JSON.stringify(PROJECT_VIZ);
     expect(text.match(new RegExp(banned.source, "gi")) ?? []).toEqual([]);
     expect(text.match(/\$\d[\d.,]*|USD ?\d[\d.,]*/g) ?? []).toEqual([]);

@@ -32,7 +32,8 @@ describe("case-study eligibility", () => {
     // Nine since 2026-09-29: the current twin took /work/twin and the persona
     // RAG card it replaced kept its page at /work/persona-rag. Twelve since
     // 2026-11-19: racket-vision, traderbot and spectraguard gained pages.
-    expect(CASE_STUDY_IDS).toHaveLength(12);
+    // Thirteen since 2026-12-15: blackbox-lab gained a page.
+    expect(CASE_STUDY_IDS).toHaveLength(13);
   });
 
   test("a demoted project still has somewhere to send the reader", () => {

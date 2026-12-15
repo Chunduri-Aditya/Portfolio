@@ -282,7 +282,7 @@ interface ProjectArchitecture {
   tradeoffs: string[];
 }
 
-export type ProjectStatus = "SHIPPED" | "PREPRINT" | "COURSEWORK";
+export type ProjectStatus = "SHIPPED" | "PREPRINT" | "COURSEWORK" | "PROTOTYPE";
 
 export interface Project {
   id: string;
@@ -326,7 +326,7 @@ export interface Project {
   /**
    * Give this project a page at /work/<id>.
    *
-   * Set on twelve of seventeen. AkashicTree, ChatDB and the Attention Drift
+   * Set on thirteen of eighteen. AkashicTree, ChatDB and the Attention Drift
    * Detector ran 116 to 278 words with no problem, no constraints and no
    * failure modes, against 846 to 1,199 for the flagships, so the "Case study"
    * button promised an artifact that was not there. They link to their
@@ -980,6 +980,117 @@ export const PROJECTS: ProjectsSectionContent = {
       metrics: [
         { label: "Test F1 (3,536 frames)", value: "0.793" },
         { label: "Test precision", value: "0.665" },
+      ],
+    },
+    {
+      id: "blackbox-lab",
+      caseStudy: true,
+      title: "blackbox_lab",
+      subtitle: "A Lens Readout of Gemma 2 2B, Checked Before It Is Shown",
+      iconName: "Layers",
+      iconClassName: "text-cyan-400",
+      tags: ["PyTorch", "transformers", "Interpretability", "Jacobian Lens", "Gemma 2 2B", "Server Sent Events"],
+      discipline: "INTERPRETABILITY / LOCAL",
+      status: "PROTOTYPE",
+      hook: "A lens readout of Gemma 2 2B, checked against the reference code first.",
+      oneLiner:
+        "blackbox_lab (private repository, local only) reads the inside of Gemma 2 2B. It captures residual stream activations on a Colab L4 GPU, reads each layer through prefitted Jacobian lens files and the logit lens, and shows the readout on three local demo pages. Before any view was built, the readout was checked against the reference code: 130 of 130 top 10 token lists match in order. It is an active prototype. The quantization comparison it was started for is not built.",
+      problem:
+        "A language model keeps its working state in a residual stream that nobody reads directly. A lens projects that state onto words at each layer, so a reader can see what the model leans toward before the last layer. The long term goal is to measure which readouts hold up, and later how much of them survives llama.cpp quantization. The first question is narrower: does this readout code give the same words as the reference code, on fixed inputs, from a capture that is stable on a rerun?",
+      constraints: [
+        "The float32 weights do not fit in the free memory of the Mac, so the reference captures ran on a Colab L4 GPU. Only the bfloat16 demo pages run on the Mac.",
+        "Model, revision, device and dtype are pinned. The spec forbids a silent switch of any of them, and a failure stops the run with the exact error.",
+        "Attention runs in eager mode and hub kernels are off. SDPA skips the Gemma 2 attention logit softcap, and a hub kernel changes the compute path.",
+        "The lens files are prefitted and downloaded at a pinned revision, and each load checks size and sha256. No lens is fitted here.",
+        "Gemma weights fall under the Gemma Terms of Use, so the repository holds no weights, lens files or activation dumps. One tracked file, a 2D projection of the embedding rows for the word map, is derived from the weights.",
+      ],
+      failureModes: [
+        "The quantization comparison is not built. No llama.cpp or GGUF code exists, so the project says nothing yet about what quantization keeps.",
+        "Two milestones wait on Aditya: the theta sweep on the real model and the live run of the /focus page with its ablation. Until then, /focus and the fork ablation have run only on a tiny random model.",
+        "The /focus threshold is calibrated, not validated. At layer 10 three held out categories sit below 0.8: furniture 0.7603, speech verbs 0.7760, tools 0.7763. An in sample check had shown 0.9097 before the run, so the gate was no power test.",
+        "Parity covers 5 prompts on the base model only. It is code parity, not a reproduction of the paper. The layer 25 lens is the identity, so 125 of the 130 lists test a lens matrix.",
+        "Determinism is shown in a narrow scope: a float32 rerun of 5 prompts on one VM was bit exact. Nothing shows bit exact results across machines or GPU types.",
+        "The 1,556 tests run on CPU with synthetic weights and tiny random models. They say nothing about the real model.",
+        "Reviewer agents on one model and verifier agents on a second model checked the code: 28 findings, 27 confirmed and 1 plausible (12 minor, 16 nit). None of the 28 is fixed yet, and no person has audited the numbers.",
+        "A negative result: the 2D word map on the /stack page explains 6.76 percent of variance, so it cannot show word neighbors as the spec expected. The record says so.",
+      ],
+      evidence: [
+        "Layer 12 reference capture of Gemma 2 2B over 100 fixed prompts: float32 [2186, 2304], 11 of 11 acceptance checks PASS, in a report that report.py writes from the stored captures only",
+        "Fresh tokenization reproduces the stored token ids for 100 of 100 prompts",
+        "A float32 rerun of the first 5 prompts on one VM is bit exact: 0 failing rows of 116",
+        "bfloat16 against float32 on the same 5 prompts: relative row difference median 0.00978669, max 0.0162791 over 111 non BOS rows. A measurement, not a gate",
+        "Jacobian lens readout against the reference code at a pinned commit: 130 of 130 top 10 lists equal in order (26 layers, 5 prompts). Layer 25 top 1 agreement 52 of 52, max abs logit diff 0.0",
+        "Each gate was written before the run it judges and kept when it failed. Calibration v1 stopped on its gate, v2 passed on an easy null, and v3 moved to 12 held out categories (142 words, 770 within and 9,241 cross pairs): pooled AUC 0.9058, 0.9715 and 0.9799 at layers 10, 16 and 23 against a gate of 0.8",
+        "1,556 automated test cases pass at the last commit, with 1 Colab test deselected",
+        "Local demo server on 127.0.0.1 only: a Server Sent Events stream, a Host allowlist, Origin and Sec-Fetch-Site checks, a CSP with sha256 hashes, one run lock, and sha256 checks before the model loads",
+        "Build method: Aditya set the scope, approved the spec and made the design picks. AI coding agents wrote the code in isolated git worktrees, and a review session checked each slice before it was applied",
+        "Private repository with no remote",
+      ],
+      architecture: {
+        overview:
+          "100 fixed prompts -> capture.py on a Colab L4 (float32, pinned model) -> safetensors + index -> report.py acceptance checks and the Jacobian lens readout -> parity check against the reference code -> readout cache -> offline viewer. Separately: live/server.py (bfloat16 on the Mac, 127.0.0.1) -> /, /stack and /focus demo pages",
+        diagram: `
++------------------+   +----------------------+   +----------------------+
+|  100 prompts     |-->|  capture.py          |-->|  safetensors + index |
+|  (fixed set)     |   |  Colab L4, float32   |   |  (git ignored)       |
++------------------+   +----------------------+   +----------+-----------+
+                                                             |
+                       +----------------------+              v
+                       |  report.py           |<--+----------+-----------+
+                       |  acceptance checks   |   |  jlens readout       |
+                       +----------------------+   |  (prefitted lens)    |
+                                                  +----------+-----------+
+                                                             |
+                       +----------------------+              v
+                       |  readout cache ->    |<--+----------------------+
+                       |  offline viewer      |   |  parity vs reference |
+                       +----------------------+   +----------------------+
+
++----------------------+   +--------------------------------------------+
+|  live/server.py      |-->|  /  /stack  /focus   (demo, no findings)   |
+|  bfloat16, 127.0.0.1 |   |  /focus: tiny model only so far            |
++----------------------+   +--------------------------------------------+`,
+        tradeoffs: [
+          "Captures on a rented L4 vs the Mac: float32 fits, but each run needs a VM, and one VM was lost before its files were pulled",
+          "Eager attention vs SDPA: SDPA skips the Gemma 2 softcap, so eager stays even after the upstream issue closed",
+          "Demo pages vs measurements: the live pages run in bfloat16 and write nothing to the reports, so they show readouts but produce no result a reader can cite",
+        ],
+      },
+      decisions: [
+        {
+          title: "Check the readout against the reference code before any view",
+          why: "A viewer built on a wrong readout shows wrong words with confidence. Parity on fixed prompts came first, and the viewer was built after it passed.",
+          tradeoff:
+            "Parity covers 5 prompts and the base model only. It is code parity, not a reproduction of the paper.",
+        },
+        {
+          title: "Turn hub kernels off and stop if they are on",
+          why: "On the first L4 capture try, the loader swapped in a hub rotary kernel by default, which changes the compute path without a word. The loader now passes use_kernels=False and the run stops if kernels report on.",
+          tradeoff:
+            "The cause is the repository's own diagnosis. The library default was not checked against its docs.",
+        },
+        {
+          title: "Keep a failed gate and change the design in the open",
+          why: "Calibration v1 stopped on its preregistered gate, and the record kept the STOP. The spec changed, and v3 moved the test to held out categories so that the gate could fail.",
+          tradeoff:
+            "Each later gate was written after earlier data, so it is preregistered only against the run it judges.",
+        },
+        {
+          title: "Keep the demo pages out of the measurements",
+          why: "The live pages run in bfloat16 on the Mac, a different dtype and device from the reference captures. The spec bars any number from them in a report or a finding.",
+          tradeoff: "The pages are the most visible part of the project and the least citable.",
+        },
+      ],
+      links: {
+        requestAccess: "blackbox_lab",
+      },
+      metrics: [
+        // reports/jlens_parity.json a_reference.layers, recounted by script 2026-12-15; truth BL14
+        { label: "Lens parity, top 10 lists in order", value: "130 of 130" },
+        // live/focus_calibration_v3.json:326 (standardized, layer 10, lowest layer), gate :24, limit 0.8; truth BL24
+        { label: "Held out pooled AUC, layer 10 (gate 0.8)", value: "0.9058" },
+        // pytest -q -p no:cacheprovider at 873ae7c, run 2026-12-15, "1556 passed, 1 deselected"; truth BL3
+        { label: "Tests passed (CPU, tiny models)", value: "1,556" },
       ],
     },
     {

@@ -35,7 +35,7 @@ const ProjectRow = memo(function ProjectRow({ project }: { project: Project }) {
         </span>
         <h3 className="font-display text-lg text-text">{project.title}</h3>
         <span className="eyebrow">{project.discipline}</span>
-        {project.status === "COURSEWORK" && (
+        {(project.status === "COURSEWORK" || project.status === "PROTOTYPE") && (
           <span className="text-[10px] font-bold uppercase tracking-wide text-text-faint">
             {project.status}
           </span>
