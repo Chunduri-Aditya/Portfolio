@@ -245,6 +245,15 @@ describe("project set", () => {
     expect(t).not.toMatch(/1\.13 ?px/);
   });
 
+  test("racket-vision never says the repo holds no labels (2026-12-15 verdict)", () => {
+    // results/test.json, model_val.json and baseline_val.json are tracked in git and
+    // hold the label points they were scored against, so "never the frames or labels"
+    // was false. Stripping them would break the sha pin of the R12 gate.
+    const t = text("racket-vision");
+    expect(t).not.toMatch(/never[^."]*\blabels?\b/i);
+    expect(t).toContain("label points");
+  });
+
   test("traderbot is paper only and claims no backtest, live trading or returns (truth.md TB1)", () => {
     const t = text("traderbot");
     expect(t).toMatch(/paper/i);

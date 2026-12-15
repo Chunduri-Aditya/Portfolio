@@ -910,13 +910,13 @@ export const PROJECTS: ProjectsSectionContent = {
       id: "racket-vision",
       caseStudy: true,
       title: "racket-vision",
-      subtitle: "Tennis Ball Tracking, Scored Once on Held Out Video",
+      subtitle: "Tennis Ball Detection, Scored Once on Held Out Video",
       iconName: "Target",
       iconClassName: "text-cyan-400",
       tags: ["PyTorch", "Computer Vision", "Heatmap Model", "MobileNetV3", "Preregistration", "Python"],
       discipline: "CV / LOCAL-FIRST",
       status: "SHIPPED",
-      hook: "A ball tracker scored once on held out video, after the metric froze.",
+      hook: "A tennis ball detector scored once on held out video, after the metric froze.",
       oneLiner:
         "racket-vision is a MobileNetV3 Large heatmap model, trained in PyTorch, that finds the tennis ball in three stacked video frames. On a held out test split of 3,536 frames, read once after the preregistration froze, it scores F1 0.793 against 0.037 for a COCO detector baseline. Precision is 0.665, so about 1 in 3 predicted points is wrong.",
       problem:
@@ -925,7 +925,7 @@ export const PROJECTS: ProjectsSectionContent = {
         "The split is by whole video, so no frame from a test video reaches training or tuning.",
         "The metric and the hit rule froze in a preregistration before the test read. A hit is a prediction within 2 px of a visible label at 512x288.",
         "The test split is read once. A guard script attests that single read and refuses a second.",
-        "The TrackNet tennis dataset states no license, so it stays local. The repository holds a download script and a checksum, never the frames or labels.",
+        "The TrackNet tennis dataset states no license, so it stays local. The repository holds a download script and a checksum, never the frames. The model and baseline score records keep the label points they were scored against.",
       ],
       failureModes: [
         "Precision is 0.665: about 1 in 3 predicted points is wrong. Most test errors are false positives, 1,171 against 41 false negatives.",
@@ -944,10 +944,10 @@ export const PROJECTS: ProjectsSectionContent = {
       ],
       architecture: {
         overview:
-          "Three stacked frames -> 9 channel MobileNetV3 Large stem -> heatmap head -> heatmap peak -> ball point, scored against the labels with a 2 px hit rule at 512x288",
+          "Three stacked frames -> 9 channel MobileNetV3 Large stem -> U-Net decoder -> heatmap peak -> ball point, scored against the labels with a 2 px hit rule at 512x288",
         diagram: `
 +------------------+   +--------------------+   +------------------+
-|  3 video frames  |-->|  MobileNetV3 Large |-->|  Heatmap head    |
+|  3 video frames  |-->|  MobileNetV3 Large |-->|  U-Net decoder   |
 |  (9 channels)    |   |  (pinned weights)  |   |                  |
 +------------------+   +--------------------+   +--------+---------+
                                                          |
