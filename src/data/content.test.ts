@@ -73,6 +73,17 @@ describe("content integrity", () => {
     }
   });
 
+  test("agent-shield prints the truth.md A2 CI count and none of the claims the 2026-12-15 verdict found wrong", () => {
+    const text = projectText("agent-shield");
+    // 1,998 is the retired CI count. HarmBench is used by no .py file. The screens
+    // run once when a host calls them, never in flight (README.md:8). Erratum W13
+    // withdrew reproducibility from the logged commit. PRE2 bars "preregistered" for S1.
+    for (const s of ["1,998", "HarmBench", "in flight", "seed pinned", "every run is reproducible", "seeded for reproducibility", "preregistered"]) {
+      expect(text.toLowerCase(), s).not.toContain(s.toLowerCase());
+    }
+    expect(text).toContain("2,963");
+  });
+
   test("twin prints its truth.md T13 and T12 counts, not the retired ones", () => {
     const text = projectText("twin");
     expect(text).toContain("2,638");

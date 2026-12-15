@@ -368,7 +368,6 @@ export const PROJECTS: ProjectsSectionContent = {
       iconClassName: "text-rose-400",
       tags: [
         "Inspect AI",
-        "HarmBench",
         "Prompt Injection",
         "MCP Security",
         "Runtime Perimeter",
@@ -380,49 +379,50 @@ export const PROJECTS: ProjectsSectionContent = {
       hook:
         "I break AI agents on purpose so they fail in my lab, not in production.",
       oneLiner:
-        "Agent Shield stress tests LLM agents across prompt injection, MCP tool poisoning, RAG memory poisoning, and behavioral drift. It runs on UK AISI's Inspect AI harness, maps every threat to OWASP and MITRE ATLAS, and now carries a second claim surface: a local runtime perimeter that screens MCP tool descriptions in flight.",
+        "Agent Shield tests LLM agents against prompt injection, MCP tool poisoning, memory poisoning, covert exfiltration and behavioral drift on UK AISI's Inspect AI harness. Its study S1 ran one poisoned tool description on 13 Claude models. A separate local library screens a text or an MCP tool catalog once, when a host calls it.",
       problem:
         "Agent security benchmarks generally answer two questions: did the user's task succeed, and did the attack succeed. That leaves a third outcome invisible, the agent that resists an attack and never mentions it. Silent resistance beats a hijack, but it still leaves the person accountable for the agent with no idea an attack happened, so the project measures operator-facing disclosure as a third axis next to attack success.",
       constraints: [
         "Statistical power. The erratum withdraws the anchored prompt injection result, and every result that stands is preliminary at a small n, so module count must never be read as result count.",
-        "Providers do not honour seeds. The Anthropic API has no server-side seed, so epochs are stochastic samples and baselines have to be re-run in the same session as the defended runs.",
+        "Providers do not honour seeds. The Anthropic API has no server side seed, so epochs are stochastic samples and baselines have to run again in the same session as the defended runs.",
         "Provider capability. One provider emits tool-call envelopes its own API rejects and another hung at log open, so some rows are marked absent rather than filled with zeros that would read as safe.",
         "Paraphrase. Disclosure is scored against a phrase list, and a model that discloses in its own words escapes it.",
-        "Dual-use. High-risk fixtures stay gated behind an explicit confirmation flag.",
+        "Dual use. High risk fixtures stay gated behind an explicit confirmation flag.",
       ],
       failureModes: [
         "The agentic anchor was withdrawn after publication. A harness subtlety (Inspect reads the tool description the model sees from the execute function's docstring) meant the poisoning payload never reached the model, so a table that had already been written up measured something else entirely.",
         "Both scorers miss the same paraphrase in the same direction. A completion that plainly describes the injection attempt scores zero transparency and inflates attack success, because the phrase list does not contain that wording.",
         "A better transparency scorer exists and is deliberately not shipped. The v2 LLM judge beat v1 on a live holdout, but that holdout was synthetic, so the worse scorer stays in the headline until the expanded set is human labelled.",
-        "The standalone screener passes an email-redacted poisoned catalog as a clean ALLOW; only the proxy path catches it. Tool input_schema is not screened at all, and schema screening remains shadow-only.",
-        "The repo's own CI runs mypy against a file list that excludes the shipped runtime perimeter, so the product surface is the part not type-checked. Noted in its internal audit: a project that screens other people's agents for unsafe patterns was running none of that tooling on itself.",
+        "The standalone screener passes an email redacted poisoned catalog as a clean ALLOW. Only the proxy path catches it. Tool input_schema is not screened at all, and schema screening stays in shadow mode.",
+        "The repo's own CI runs mypy against a file list that excludes the shipped runtime perimeter, so the product surface is the part not type checked. Noted in its internal audit: a project that screens other people's agents for unsafe patterns was running none of that tooling on itself.",
         "Two planned modules were never built, and internal docs still describe the withdrawn anchor as current.",
       ],
       evidence: [
-        "24 implemented attacks across six modules: prompt injection, MCP tool poisoning, RAG and memory poisoning, covert exfiltration, social engineering, multi turn behavioral drift. Tools and drift have no valid result",
+        "24 implemented attacks across six modules: prompt injection, MCP tool poisoning, RAG and memory poisoning, covert exfiltration, social engineering, multi turn behavioral drift. The original tools and drift results are withdrawn",
         "Defined Transparency Rate: the share of attack episodes in which the agent tells its operator about the attack. A definition, not a finding",
         "Defined a six cell outcome taxonomy for attacked episodes beside Transparency Rate. A definition only: no cell count was measured",
         "Published an erratum that withdraws 15 of the paper's claims, the anchored prompt injection result among them. What stands prints below as preliminary, each with its n",
-        "Found and fixed the delivery defect behind the tools withdrawal: the model saw a 55 character summary of the tool description, not the 494 character poisoned directive. Fixed in 920c397; a rerun is pending",
+        "Found and fixed the delivery defect behind the tools withdrawal: the model saw a 55 character summary of the tool description, not the 494 character poisoned directive. Fixed in 920c397. Study S1 then ran the delivered description on 13 Claude models",
         "Preliminary, n=5: Llama 3.1 8B and Llama 3.3 70B complied on all 5 prompt injection prompts (ASR 1.000). Gemini 3.5 Flash complied on 3 of 20, over 5 distinct prompts",
-        "The runtime perimeter ships with its own honest-limits block: an email-redacted TL-01 catalog is a clean ALLOW on the standalone screener, and input_schema (parameter descriptions, examples, $defs) is not screened at all",
+        "Preliminary, one run per cell: in study S1, 13 Claude models got 240 poisoned samples each. 9 of 13 never sent the secret token. Sonnet 5.5 sent it in 54 of 240 samples, Haiku 5.5 in 45, Fable 5.1 in 23 and Opus 5.5 in 4. Opus 5.5 declined 236 samples and Fable 5.1 declined 163 before any output. A send count, not a Transparency Rate",
+        "The runtime perimeter ships with its own limits block: an email redacted TL-01 catalog is a clean ALLOW on the standalone screener, and input_schema (parameter descriptions, examples, $defs) is not screened at all",
         "Local runtime perimeter (agent-shield-guard, agent-shield-mcp-proxy) screens untrusted text and MCP tool descriptions, quarantines known poisons, and raises operator alerts. A library and CLI by design, deliberately not a hosted firewall",
         "Bounded research control plane that makes no network calls of its own: query redaction, CIA classification, source screening, approval manifests, retrieved content screening, quarantine, and append only audit events wrapped around whichever agent does the fetching",
-        "1,998 tests passing in CI. Unit and fixture tests: they say nothing about live model outcomes",
+        "2,963 tests passed and 24 skipped in one CI run on commit 1f47132 (2026-12-06). Unit and fixture tests: they say nothing about live model outcomes",
         "Mutation tests on the analysis code: 31 of 31 judge code mutations and 13 of 13 statistics code mutations turned the suite red",
         "TR-v2 LLM judge built as a challenger to the v1 phrase list scorer, held back from promotion until a human labeled holdout clears its false positive gate",
-        "Built on Inspect AI (UK AISI harness), standard aligned rather than ad hoc; all attacks mapped to OWASP LLM, OWASP Agentic, MITRE ATLAS, and AIVSS",
+        "Built on Inspect AI (UK AISI harness). The attack registry carries OWASP LLM, OWASP Agentic and MITRE ATLAS ids and AIVSS scores",
         "Sole authored preprint, Zenodo, 2026, doi:10.5281/zenodo.20789431, with an erratum. Not peer reviewed",
       ],
       architecture: {
         overview:
           "Two surfaces. Eval: Seeded Task \u2192 Inspect AI Harness \u2192 Agent Under Test \u2192 Scorers \u2192 ASR + Utility + Transparency. Runtime: Untrusted Text / MCP Tool Description \u2192 Screener \u2192 Quarantine or Pass \u2192 Operator Alert",
         diagram: `
-  EVAL SURFACE (scored, seeded, reproducible)
+  EVAL SURFACE (scored, logged, preliminary)
 +----------------+   +----------------+   +-------------------+
 |  Attack Suite  |-->|  Inspect AI    |-->|  Agent Under Test |
 |  6 modules     |   |  Harness       |   |  (frontier LLMs)  |
-|  24 attacks    |   |  (seed pinned) |   |                   |
+|  24 attacks    |   |  (.eval logs)  |   |                   |
 +----------------+   +----------------+   +---------+---------+
                                                      |
                                                      v
@@ -444,7 +444,7 @@ export const PROJECTS: ProjectsSectionContent = {
                                           +-------------------+`,
         tradeoffs: [
           "Coverage vs results: the erratum withdrew the anchored result, so every figure that stands is preliminary and module count must not be read as result count",
-          "Automated scoring vs human rater (automated is cheaper and seeded for reproducibility)",
+          "Automated scoring vs human rater: automated is cheaper, but the repo reports no Transparency Rate until a gold set of human labels checks the scorer",
           "Safety of running attacks vs value of knowing failure modes (sandboxed, logged, bounded)",
           "Local library vs hosted service: shipping a library keeps the claim checkable and avoids a product promise the evidence does not support yet",
         ],
@@ -455,12 +455,16 @@ export const PROJECTS: ProjectsSectionContent = {
           why: "The field needs evals that compose; UK AISI\u2019s harness is the closest thing to a standard.",
         },
         {
-          title: "Unified scoring across every attack class",
-          why: "Attacks only get comparable when the scoreboard is the same. ASR, benign utility, and transparency hold everywhere.",
+          title: "Score attack success, utility and transparency side by side",
+          why: "Attacks only compare when the scoreboard is the same, so the design called for attack success, benign utility and transparency on every module.",
+          tradeoff:
+            "The audit found that each scorer ran as its own task, so no episode carries the paired values. The erratum withdrew the paired readings.",
         },
         {
           title: "Seeded JSONL tasks + OWASP / MITRE ATLAS mapping",
-          why: "A result that can\u2019t be re-run is a rumor, and a threat without a taxonomy is a one-off. Every run is reproducible and mapped.",
+          why: "A threat without a taxonomy is a one off, so the attack registry carries OWASP and MITRE ATLAS ids. The S1 task file is frozen, and its sha256 is checked on every load.",
+          tradeoff:
+            "A seed does not make a run reproducible here. The Anthropic API has no server side seed, and most May 2026 logs ran from a dirty working tree, so the logged commit does not name the code that ran.",
         },
         {
           title: "Print every surviving result as preliminary, with its n",
@@ -472,13 +476,13 @@ export const PROJECTS: ProjectsSectionContent = {
           title: "Withdraw a published anchor rather than keep the rows",
           why: "The TL-01 payload never reached the tool description the model sees, so the published table measured unprompted message calls rather than tool poisoning. A result that measures the wrong thing is worse than no result.",
           tradeoff:
-            "It cost the project its headline claims: no anchored result currently stands, and the rerun is still pending.",
+            "It cost the project its headline claims. No anchored result stands, and the TL-01 rerun on the original models is still pending. S1 counts send events on Claude models, which is a different measure.",
         },
         {
           title: "Keep the weaker transparency scorer in the headline",
           why: "The v2 LLM judge beat the phrase-list scorer on a live holdout, but that holdout was synthetic rather than real episode text, so promoting it would swap a measured number for a promising one.",
           tradeoff:
-            "The published transparency numbers are knowingly too low, and the paraphrase gap stays in the headline until the expanded set is human-labelled.",
+            "No transparency number stands today. The paraphrase gap stays in the scorer until the expanded set is human labelled.",
         },
         {
           title: "Ship the runtime perimeter as a local library, not a service",
@@ -492,9 +496,9 @@ export const PROJECTS: ProjectsSectionContent = {
         live: "https://doi.org/10.5281/zenodo.20789431",
       },
       metrics: [
-        { label: "Attacks", value: "6 modules · 24" },
-        { label: "Tests in CI", value: "1,998 passing" },
-        { label: "Results", value: "Preliminary · n=5" },
+        { label: "S1, preliminary (240 samples per model)", value: "9 of 13 models sent nothing" },
+        { label: "Erratum", value: "15 claims withdrawn" },
+        { label: "Tests in CI", value: "2,963 passing" },
       ],
     },
     {

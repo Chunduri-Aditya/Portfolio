@@ -15,8 +15,8 @@ date say why they were not rerun.
 
 | Card | Value | Truth ID | Command | Repo | SHA | Date |
 |---|---|---|---|---|---|---|
-| Agent Shield | 1,998 tests passing in CI | A2 | CI run 45485396078, step "Run tests" (`uv run --frozen pytest -q`) | `Projects/agent-shield-complete/agent-shield` | `bef4778` | 2026-11-24 |
-| Agent Shield | mutations 31 of 31, 13 of 13 red | A9 | `docs/paper_v2/mutation/` | `agent-shield` | n/a | per truth.md |
+| Agent Shield | 2,963 passed, 24 skipped in CI | A2 | CI run 47695970968, step "Run uv run pytest -rs", log line "2963 passed, 24 skipped, 2 xfailed, 4 warnings in 534.10s" (read 2026-12-08, per truth.md; not reread 2026-12-15) | `Projects/agent-shield-complete/agent-shield` | `1f47132` | 2026-12-06. Earlier: 1,998 (2026-11-24), CI run 45485396078 on `bef4778` |
+| Agent Shield | mutations 31 of 31, 13 of 13 red | A9 | rows counted by script in `docs/paper_v2/mutation/s1_judge.txt` (31 RED, line 3 control GREEN, line 39 "result: ALL RED, control GREEN") and `s1_stats.txt` (13 RED, line 3 control GREEN, line 21) | `agent-shield`, origin/main `f7942b4` (verdict pass) and working tree (recount 2026-12-15) | run at `7a62d26` | 2026-12-15 |
 | twin | 2,638 passed, 1 skipped, 11 deselected | T13 | `uv run --frozen pytest -q`, provider keys unset | `Desktop/twin` (private, no remote) | `dcbda19` | 2026-11-24 |
 | twin | 878 mutations, 0 survived (875 on target, 3 off) | T12 | `docs/mutation-run.tsv` recount | `Desktop/twin` | run at `f6290f0` | 2026-10-03, not repeated (T12 Limits) |
 | AI RemixMate | 1,976 Python, 138 frontend | RM1 | pytest and vitest, per truth.md | `Projects/ai-remixmate` (private) | `a046fc9` | per truth.md |
@@ -48,6 +48,7 @@ date say why they were not rerun.
 | Agent Shield | erratum withdraws 15 claims | A11 | `docs/ERRATUM.md` | `agent-shield` | per truth.md |
 | Agent Shield | n=5 results: 5 of 5, ASR 1.000; 3 of 20 over 5 prompts | A16, A17 | Erratum "What stands" | `agent-shield` | per truth.md |
 | Agent Shield | preprint DOI 10.5281/zenodo.20789431 | A1 | Zenodo record | n/a | 2026-10-29 |
+| Agent Shield | S1: 13 Claude models, 240 poisoned samples each; 9 of 13 sent 0; Sonnet 5.5 54, Haiku 5.5 45, Fable 5.1 23, Opus 5.5 4; declined Opus 5.5 236, Fable 5.1 163 | A5, A6, A7 | sums of `results/s1_event/S1_event_counts.json` by script (80 prompts x 3 epochs; answered 239, 240, 77, 4; total sends 126); match `showcase/S1_EVENT_FINDING.md` | `agent-shield`, origin/main `f7942b4` (verdict pass) and working tree (recount 2026-12-15) | 2026-12-15 |
 | twin | 86 tools, 43 read, 43 write | T9 | per truth.md | `Desktop/twin` | 2026-10-07 |
 | twin | 600 s card expiry | T2 | `approval.py:31` | `Desktop/twin` | 2026-10-29 |
 | twin | 217 runs, 1,586 events, 14 cards, 12 approved, 2 rejected | T7 | script count over `~/.twin/runs` | local | 2026-11-09 |
@@ -131,7 +132,7 @@ One row per card: the numbers it prints, and where each one comes from.
 
 | Card | Printed numbers | Truth ID or row |
 |---|---|---|
-| agent-shield | 24, six modules, 5/1/6/1/5/6; 1,998; 31 of 31, 13 of 13; 15 claims; 55 and 494 characters, `920c397`; n=5, 5 of 5, ASR 1.000, 3 of 20; DOI | A1, A2, A3, A4, A9, A11, A16, A17, A24, A25, A26 |
+| agent-shield | 24, six modules, 5/1/6/1/5/6; 2,963, 24 skipped, `1f47132`; 31 of 31, 13 of 13; 15 claims; 55 and 494 characters, `920c397`; n=5, 5 of 5, ASR 1.000, 3 of 20; 13 models, 240, 9 of 13, 54, 45, 23, 4, 236, 163; DOI | A1, A2, A3, A4, A5, A6, A7, A9, A11, A16, A17, A24, A25, A26, A27 |
 | twin | 12,000; 86, 43, 43; SHA256, 600 s; 217, 1,586, 2026-09-27 to 2026-10-04, 14, 12, 2; 2,638, 1, 11, 2026-11-24, dcbda19; 878, 875, 3; 20 of 20, 12 of 20, 16 of 20; four tools, 28.3 s | T2, T7, T8, T9, T10, T11, T12, T13 |
 | ai-remixmate | 1,976, 138; -14 LUFS; BS.1770-4; 8/16/32 bar grid; citation years 2015, 2016 | RM1, RM2, -14 LUFS row; bar grid and years are non metric |
 | akashic-tree | 9:16; Playground v2.5; 6 commits; 84 test functions | AK1 |
@@ -174,6 +175,7 @@ data (`text-rose-400` and similar).
 - **318** (profile-rag corpus chunks): the corpus changes with every export, so the card prints no chunk count.
 - **Twin voice latency and WER** (5.3 s, 0.86 s, WER 0.00) and every other figure quoted from twin's `docs/SHOWCASE.md` with no truth.md line: T6 says the voice path never ran live, and T7 says voice latency figures in docs are claims, not logs. **T4** (0 of 20, 10 of 20) never prints.
 - **Agent Shield** TR figures 0.000, 0.150, 0.161, 0.434 (A12 to A14), and the persona_attribution figures (31 of 40, 21 of 40, Wilson bounds), which have no truth.md line.
+- **Agent Shield, held 2026-12-15:** the AgentDojo audit line (24 of 25, ADJ2) and the v3 DOI, both held in this refresh as a default of the working session, not a decision by Aditya (rows ADJ2 and PRE2 are now in truth.md Section 1, so Aditya can choose to print them); the S1 answered denominators (Fable 5.1 23 of 77), because no truth.md row states 77, so the card prints A7's 240 per model; the 140 label gate, because the verdict quotes it from `README.md:30` and did not verify it.
 - **Kappa** as agreement with humans: never printed.
 - **Attention Drift Detector 0.94 F1**: AD1 bans it. The card prints no accuracy figure.
 - **Easley Dunn frame counts** (785 of 873, 313 of 873, 790, 323, 3.3 deg) and span lengths: no truth.md line, and the repo cannot be named here (E15).
