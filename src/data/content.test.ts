@@ -254,6 +254,23 @@ describe("project set", () => {
     expect(t).toContain("label points");
   });
 
+  test("racket-vision prints the tracker result only as validation", () => {
+    // truth.md RV2 Limits: validation only, never a test result. RV1: 538 of the
+    // 1,171 false positives sit within 2 to 4 px. RV1 Limits ban the 1.13 px error.
+    const card = find("racket-vision");
+    expect(card).toBeDefined();
+    const tracker = card?.decisions.find((d) =>
+      ["0 of 36", "validation", "0.801", "0.849"].every((s) => d.why.includes(s)),
+    );
+    expect(tracker, "no decision prints the RV2 tracker result").toBeDefined();
+    expect(card?.failureModes?.some((f) => f.includes("538 of those false positives"))).toBe(true);
+    const rest =
+      JSON.stringify({ ...card, decisions: card?.decisions.filter((d) => d !== tracker) }) +
+      JSON.stringify(PROJECT_VIZ["racket-vision"] ?? {});
+    expect(rest).not.toContain("0.849");
+    expect(text("racket-vision")).not.toContain("1.13");
+  });
+
   test("traderbot is paper only and claims no backtest, live trading or returns (truth.md TB1)", () => {
     const t = text("traderbot");
     expect(t).toMatch(/paper/i);

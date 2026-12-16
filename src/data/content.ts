@@ -928,7 +928,7 @@ export const PROJECTS: ProjectsSectionContent = {
         "The TrackNet tennis dataset states no license, so it stays local. The repository holds a download script and a checksum, never the frames. The model and baseline score records keep the label points they were scored against.",
       ],
       failureModes: [
-        "Precision is 0.665: about 1 in 3 predicted points is wrong. Most test errors are false positives, 1,171 against 41 false negatives.",
+        "Precision is 0.665: about 1 in 3 predicted points is wrong. Most test errors are false positives, 1,171 against 41 false negatives. 538 of those false positives sit 2 to 4 px from the label, just outside the 2 px hit rule.",
         "The detection threshold was tuned on the validation video, so the validation F1 is optimistic. The test read uses the same threshold, frozen before the read.",
         "Validation also chose the checkpoint and drove a decoder change, so it carries no independent evidence.",
         "One dataset, tennis only. No other racket sport is measured.",
@@ -976,6 +976,11 @@ export const PROJECTS: ProjectsSectionContent = {
         {
           title: "Report a detector baseline beside the model",
           why: "A COCO detector on the same frames scores F1 0.037. The paired gain of +0.756 says what the trained heatmap model adds over a general purpose detector.",
+        },
+        {
+          title: "Keep the raw heatmap peak as the ball point, not the track",
+          why: "On the validation video, 0 of 36 tracker settings beat the raw heatmap peaks on F1. On validation, the prespecified pick scored 0.801 against 0.849 for the raw peaks, so the project keeps the raw peaks and the track only draws a trail.",
+          tradeoff: "Both numbers are tuned and scored on the same validation video, so neither is a test result.",
         },
       ],
       links: {
