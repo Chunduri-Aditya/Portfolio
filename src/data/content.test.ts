@@ -14,19 +14,30 @@ describe("content integrity", () => {
     expect(EXPERIENCE.items.map((item) => item.org)).toContain("Easley Dunn Productions, Inc.");
   });
 
-  const everyString = (): string[] => {
+  const everyString = (roots: unknown[] = [PROJECTS, RESEARCH, HUD_STATS, PROJECT_VIZ]): string[] => {
     const out: string[] = [];
     const walk = (v: unknown) => {
       if (typeof v === "string") out.push(v);
       else if (Array.isArray(v)) v.forEach(walk);
       else if (v && typeof v === "object") Object.values(v).forEach(walk);
     };
-    walk(PROJECTS);
-    walk(RESEARCH);
-    walk(HUD_STATS);
-    walk(PROJECT_VIZ);
+    roots.forEach(walk);
     return out;
   };
+
+  // A status badge must not contradict the card's own text.
+  test("no SHIPPED card says it is undeployed or not running", () => {
+    const undeployed = /never deployed|no deployed client|not wired today|not running code|no trading result/i;
+    const hits = PROJECTS.projects
+      .filter((p) => p.status === "SHIPPED")
+      .flatMap((p) =>
+        everyString([p])
+          .map((s) => s.match(undeployed)?.[0])
+          .filter((m) => m !== undefined)
+          .map((m) => `${p.id} is SHIPPED but says "${m}"`),
+      );
+    expect(hits).toEqual([]);
+  });
 
   test("ai-health-journal never prints 0.979, which METRICS.md forbids as its headline", () => {
     // The pre-noise subset figure, superseded by 0.968 on the full corpus.

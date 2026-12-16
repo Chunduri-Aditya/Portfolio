@@ -635,7 +635,7 @@ export const PROJECTS: ProjectsSectionContent = {
       iconClassName: "text-purple-400",
       tags: ["FastAPI", "React/TypeScript", "Demucs", "Essentia", "librosa", "Audio ML"],
       discipline: "AUDIO-ML",
-      status: "SHIPPED",
+      status: "PROTOTYPE",
       hook:
         "A DJ engine that mixes two songs into one clean transition, stem by stem.",
       oneLiner:
@@ -1194,7 +1194,7 @@ export const PROJECTS: ProjectsSectionContent = {
       iconClassName: "text-blue-400",
       tags: ["Agent Safety", "Approval Gate", "Alpaca Paper API", "Prompt Injection", "Mutation Testing", "Python"],
       discipline: "AGENT-SECURITY / RUNTIME",
-      status: "SHIPPED",
+      status: "PROTOTYPE",
       hook: "A model proposes a trade. Code sizes it, a rule gate checks it, and a human approves it.",
       oneLiner:
         "traderbot is an approval gate for an agent whose action has a side effect, with an Alpaca paper account as the worked example. A model proposes a stock buy, code sets the quantity and the limit price, a deterministic gate checks the card, and the owner approves it at the terminal before one order reaches the paper endpoint.",
@@ -1417,7 +1417,7 @@ export const PROJECTS: ProjectsSectionContent = {
       iconClassName: "text-blue-400",
       tags: ["FastAPI", "RAG", "n8n", "Security", "Ed25519", "Docker", "Python"],
       discipline: "SYSTEMS / SECURITY",
-      status: "SHIPPED",
+      status: "PROTOTYPE",
       hook:
         "A chatbot that helps you build n8n workflows, and only exposes what's actually safe to expose.",
       oneLiner:
@@ -1782,7 +1782,7 @@ export const PROJECTS: ProjectsSectionContent = {
       iconClassName: "text-accent-viridian",
       tags: ["Claude Code Hooks", "Prompt Injection", "Taint Tracking", "Fail-Closed", "Python", "Agent Shield"],
       discipline: "AGENT-SECURITY / RUNTIME",
-      status: "SHIPPED",
+      status: "PROTOTYPE",
       hook:
         "Once a coding agent reads something hostile, it stops being allowed to act for the rest of that turn.",
       oneLiner:
@@ -1859,7 +1859,7 @@ export const PROJECTS: ProjectsSectionContent = {
       iconClassName: "text-accent-gold",
       tags: ["Multi-Agent", "Node.js", "Zero Dependencies", "Mutation Testing", "LangGraph.js", "Agent Shield"],
       discipline: "MULTI-AGENT / TOOLING",
-      status: "SHIPPED",
+      status: "PROTOTYPE",
       hook:
         "Company functions down to role agents, with a verifier that refuses to call a blank job done.",
       oneLiner:
