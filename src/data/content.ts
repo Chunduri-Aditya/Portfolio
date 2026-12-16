@@ -2410,7 +2410,7 @@ export const CAPABILITIES: CapabilitiesContent = {
   groups: [
     {
       category: "Evaluation & Adversarial Testing",
-      tools: ["Inspect AI", "HarmBench", "Red Teaming", "Prompt Injection", "Benchmark Design", "Mutation Testing", "Wilson CIs"],
+      tools: ["Inspect AI", "Red Teaming", "Prompt Injection", "Benchmark Design", "Mutation Testing", "Wilson CIs"],
       iconName: "ShieldCheck",
       accent: "bronze",
     },

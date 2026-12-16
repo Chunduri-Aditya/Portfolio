@@ -84,6 +84,12 @@ describe("content integrity", () => {
     expect(text).toContain("2,963");
   });
 
+  // HarmBench is used by no .py file in the agent-shield repo, and truth.md holds no row for it (checked 2026-12-15).
+  test("no capability tool names HarmBench", () => {
+    const tools = CAPABILITIES.groups.flatMap((g) => g.tools);
+    expect(tools.filter((t) => /harmbench/i.test(t))).toEqual([]);
+  });
+
   test("twin prints its truth.md T13 and T12 counts, not the retired ones", () => {
     const text = projectText("twin");
     expect(text).toContain("2,638");
