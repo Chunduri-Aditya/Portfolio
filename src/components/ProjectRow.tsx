@@ -4,7 +4,7 @@ import { ArrowUpRight, Github, Lock } from "lucide-react";
 import type { Project } from "../data/content";
 import { Icon } from "../lib/iconMap";
 import { hasCaseStudy } from "../lib/caseStudies";
-import { requestAccessHref } from "../lib/projectLinks";
+import { requestAccessHref, walkthroughHref } from "../lib/projectLinks";
 import { HUE } from "./ProjectCard";
 
 /**
@@ -35,10 +35,8 @@ const ProjectRow = memo(function ProjectRow({ project }: { project: Project }) {
         </span>
         <h3 className="font-display text-lg text-text">{project.title}</h3>
         <span className="eyebrow">{project.discipline}</span>
-        {(project.status === "COURSEWORK" || project.status === "PROTOTYPE") && (
-          <span className="text-[10px] font-bold uppercase tracking-wide text-text-faint">
-            {project.status}
-          </span>
+        {project.note && (
+          <span className="text-[10px] font-bold uppercase tracking-wide text-text-faint">{project.note}</span>
         )}
       </div>
 
@@ -86,6 +84,15 @@ const ProjectRow = memo(function ProjectRow({ project }: { project: Project }) {
             >
               <Github size={13} strokeWidth={2.5} />
               Repository
+            </a>
+          ) : project.links.walkthrough ? (
+            <a
+              href={walkthroughHref(project.title)}
+              aria-label={`Ask for a walkthrough of ${project.title}`}
+              className="flex items-center gap-1.5 text-xs font-bold text-text-dim transition-colors hover:text-text"
+            >
+              <Lock size={13} strokeWidth={2.5} />
+              Ask for a walkthrough
             </a>
           ) : (
             <a

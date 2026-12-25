@@ -87,8 +87,10 @@ export interface HeroContent {
   roleLabel: string;
   /** Availability. The single most perishable string on the site, so it lives here. */
   availability: string;
-  /** What he builds, in one sentence. Also the source for og:description. */
+  /** What he does, in one sentence. Also the source for og:description. */
   headline: string;
+  /** How he works, in one sentence. Sits under the headline. */
+  method: string;
   ctas: {
     primary: { label: string; iconName: IconName; targetSection: string };
     resume: { label: string; iconName: IconName; href: string };
@@ -106,7 +108,14 @@ export const HERO: HeroContent = {
    * the spine of the site, it just gets proven by the projects rather than
    * asserted above them.
    */
-  headline: "Building agentic systems, evaluation infrastructure, and production AI applications.",
+  /*
+   * Chosen by the owner on 2026-12-24 after two blind readers stumbled on
+   * "Building agentic systems, evaluation infrastructure, and production AI
+   * applications": one could not say what it meant, the other found nothing
+   * in production. This is Agent Shield's own line, and it says the focus.
+   */
+  headline: "I break AI agents on purpose so they fail in my lab, not in production.",
+  method: "I build the system, then the test that could prove it wrong, and I publish whichever one wins.",
   ctas: {
     primary: { label: "View Engineering Work", iconName: "Terminal", targetSection: "projects" },
     resume: { label: "Resume", iconName: "FileText", href: ASSETS.resumePdf },
@@ -233,12 +242,22 @@ export interface AboutContent {
  * What survives is the part a hiring manager cannot infer from a repo: which
  * problems he goes looking for.
  */
+/** Why he picked these problems. His line, kept as written on 2026-12-24. */
+export const WHY_THESE_PROBLEMS =
+  "I read prompt injection as social engineering aimed at a model, and a crisis check in a journal app as the first question a therapist would ask. AI RemixMate began while I was learning to mix: music theory and the Camelot wheel, written as code.";
+
+/** The person outside the work. His line, kept as written on 2026-12-24; the facts are in career-ops modes/_profile.md. */
+export const OUTSIDE_WORK =
+  "Away from the screen: meditation for more than eight years, yoga for more than seven, karate, and most things with a ball or a pool. Badminton, volleyball, cricket, table tennis, swimming.";
+
 export const ABOUT: AboutContent = {
   header: { title: "About", iconName: "Layers", eyebrow: "About" },
   paragraphs: [
     "I work on AI systems where model capability alone is not the hard part. The interesting questions sit around the model: what enters a limited context window, which tool call is safe to make, what the system does when retrieval misses, and how you would know any of it is working.",
     "That pulls me toward evaluation. Most of my projects ship with the measurement attached, because a system I cannot re-run and get the same answer from is a demo, not a result. It also means I publish results that went against me: MetaLearnML's benchmark says its learned ranking does not reduce end to end evaluation time, and the repo records that rather than burying it.",
     "I build across the stack it takes to get there, from adversarial evals and retrieval pipelines to FastAPI services, agent orchestration, and on-device computer vision. The domains change; the habit of instrumenting first does not.",
+    WHY_THESE_PROBLEMS,
+    OUTSIDE_WORK,
   ],
 };
 
@@ -261,6 +280,11 @@ interface ProjectLinks {
    * Mutually exclusive with `github`.
    */
   requestAccess?: string;
+  /**
+   * The repository is on no host, only on his machine, so there is nothing to
+   * grant access to. The action asks for a walkthrough instead.
+   */
+  walkthrough?: boolean;
 }
 
 interface ProjectDecision {
@@ -316,13 +340,19 @@ export interface Project {
   links: ProjectLinks;
   metrics: ProjectMetric[];
   /**
-   * Surface this one above the rest. Four are marked, chosen on one rule: the
-   * evidence is strong AND the repository is public, so every flagship link
-   * resolves for a visitor who clicks it. Private work stays in the main list
-   * behind a request-access action rather than leading with a button that
-   * cannot be followed.
+   * Surface this one above the rest. Six are marked, by the owner's decision
+   * of 2026-12-24 after two blind readers said eighteen equal projects dilute
+   * the strong ones. Three of the six have no public repository, so a featured
+   * card may lead with a request or a walkthrough instead of a repo link.
    */
   featured?: boolean;
+  /**
+   * A fact about the project that has to sit beside its title wherever the
+   * title is listed, such as who else worked on it. Not a grade.
+   */
+  note?: string;
+  /** The interest outside engineering that led to this project, in his words. */
+  lens?: string;
   /**
    * Give this project a page at /work/<id>.
    *
@@ -360,6 +390,7 @@ export const PROJECTS: ProjectsSectionContent = {
   projects: [
     {
       id: "agent-shield",
+      lens: "I read prompt injection as social engineering aimed at a model.",
       caseStudy: true,
       featured: true,
       title: "Agent Shield",
@@ -503,6 +534,7 @@ export const PROJECTS: ProjectsSectionContent = {
     },
     {
       id: "twin",
+      featured: true,
       caseStudy: true,
       title: "twin",
       subtitle: "A Personal Agent Across Claude, Codex and Gemini, Behind Approval Cards",
@@ -620,7 +652,7 @@ export const PROJECTS: ProjectsSectionContent = {
             "The similarity floor does not separate right from wrong chats for short questions, so an unrelated chat's note can join the prompt.",
         },
       ],
-      links: { requestAccess: "twin" },
+      links: { requestAccess: "twin", walkthrough: true },
       metrics: [
         { label: "Tests passed", value: "2,638" },
         { label: "Mutations, none survived", value: "878" },
@@ -628,6 +660,7 @@ export const PROJECTS: ProjectsSectionContent = {
     },
     {
       id: "ai-remixmate",
+      lens: "It began while I was learning to mix: music theory and the Camelot wheel, written as code.",
       caseStudy: true,
       title: "AI RemixMate",
       subtitle: "Full-Stack DJ Engine with Research-Grade MIR",
@@ -785,6 +818,7 @@ export const PROJECTS: ProjectsSectionContent = {
     },
     {
       id: "ai-health-journal",
+      lens: "I read a crisis check in a journal app as the first question a therapist would ask.",
       caseStudy: true,
       featured: true,
       title: "AI Health Journal",
@@ -898,6 +932,7 @@ export const PROJECTS: ProjectsSectionContent = {
     },
     {
       id: "racket-vision",
+      featured: true,
       caseStudy: true,
       title: "racket-vision",
       subtitle: "Tennis Ball Detection, Scored Once on Held Out Video",
@@ -1082,6 +1117,7 @@ export const PROJECTS: ProjectsSectionContent = {
       ],
       links: {
         requestAccess: "blackbox_lab",
+        walkthrough: true,
       },
       metrics: [
         // reports/jlens_parity.json a_reference.layers, recounted by script 2026-12-15; truth BL14
@@ -1316,6 +1352,7 @@ export const PROJECTS: ProjectsSectionContent = {
       ],
       links: {
         requestAccess: "freeze_gate",
+        walkthrough: true,
       },
       metrics: [
         { label: "Undefended ASR, preliminary (n=5 per build)", value: "5/5, 4/5, 5/5" },
@@ -1400,7 +1437,6 @@ export const PROJECTS: ProjectsSectionContent = {
     {
       id: "sourcewarden",
       caseStudy: true,
-      featured: true,
       title: "Sourcewarden",
       subtitle: "Security-Gated n8n Workflow Orchestration",
       iconName: "Layers",
@@ -1703,6 +1739,7 @@ export const PROJECTS: ProjectsSectionContent = {
     },
     {
       id: "chatdb",
+      note: "Coursework, team of three",
       title: "ChatDB",
       subtitle: "Natural Language Queries over MySQL and MongoDB",
       iconName: "Database",
@@ -1765,9 +1802,27 @@ export const PROJECTS: ProjectsSectionContent = {
     },
     {
       id: "taintgate",
+      featured: true,
       caseStudy: true,
       title: "taintgate",
       subtitle: "Turn-Scoped Containment for Coding Agents",
+      // Problem, constraints and failure modes restate the project's own README
+      // (local main d8f437a, sections "What this is, precisely", "What it does
+      // not protect against" and "Three things that will bite you").
+      problem:
+        "Claude Code's permission rules are static: allow, ask and deny decide a call the same way every time. A settings file cannot say \"not after this turn read something flagged\", because nothing in it knows what has already happened. taintgate adds that one rule.",
+      constraints: [
+        "A hook is a separate process for each tool call. It can veto a tool, rewrite a tool's result and write a log. Claude Code owns the loop.",
+        "PostToolUse cannot block: the tool has already run when the hook sees it, so the ingest side can only change what the model reads.",
+        "The record of what a turn has read has to survive from one hook process to the next.",
+      ],
+      failureModes: [
+        "Recall is the screener's. On 2026-09-17 a line holding an AWS secret access key and a database password scored allow low and was not wrapped.",
+        "It guards a cooperative model's mistakes, not a model that is trying to get out: the run log and the settings files are writable through Bash by means no gate here inspects.",
+        "Containment, not prevention of the fetch. The tool has already run, so a network request was already sent. What is held back is the influence of the returned text.",
+        "A crashing ingest hook fails open: the unscreened text reaches the model, and no exit code prevents it.",
+        "It is not wired today.",
+      ],
       iconName: "ShieldCheck",
       iconClassName: "text-accent-viridian",
       tags: ["Claude Code Hooks", "Prompt Injection", "Taint Tracking", "Fail-Closed", "Python", "Agent Shield"],
@@ -1826,6 +1881,8 @@ export const PROJECTS: ProjectsSectionContent = {
         {
           title: "Fail closed when the screener cannot run",
           why: "A security layer that silently degrades to allow is worse than none, because it is trusted. An executable check denies writes and names the exact missing binary in the message.",
+          tradeoff:
+            "A missing screener stops every tool that writes, executes or reaches the network until it is fixed or the gate is switched off by hand. Read, Grep and Glob still run.",
         },
         {
           title: "Publish the recall gaps in the README",
@@ -1834,6 +1891,7 @@ export const PROJECTS: ProjectsSectionContent = {
       ],
       links: {
         requestAccess: "taintgate",
+        walkthrough: true,
       },
       metrics: [
         { label: "Hook decisions logged", value: "90,284" },
@@ -2293,8 +2351,8 @@ export const RESEARCH: ResearchContent = {
  */
 export const HUD_STATS: HudStat[] = [
   {
-    label: "SYSTEMS SHIPPED",
-    value: String(PROJECTS.projects.filter((p) => p.status === "SHIPPED").length),
+    label: "PROJECTS",
+    value: String(PROJECTS.projects.length),
   },
   {
     label: "PUBLIC REPOS",

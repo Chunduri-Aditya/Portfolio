@@ -57,6 +57,9 @@ const Hero: React.FC<HeroProps> = ({ scrollTo }) => {
         <motion.p {...fade(0.16)} className="mt-5 max-w-2xl text-lg leading-relaxed text-text-dim">
           {HERO.headline}
         </motion.p>
+        <motion.p {...fade(0.19)} className="mt-3 max-w-2xl text-[15px] leading-relaxed text-text-faint">
+          {HERO.method}
+        </motion.p>
 
         <motion.div {...fade(0.22)} className="mt-9 flex flex-wrap items-center gap-4">
           <button

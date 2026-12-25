@@ -7,7 +7,7 @@ import { CASE_STUDY_IDS, hasCaseStudy, renamedCaseStudyId } from "../lib/caseStu
 import { markSeen } from "../world/seen";
 import { Icon } from "../lib/iconMap";
 import { PROJECT_VIZ } from "../lib/projectViz";
-import { requestAccessHref } from "../lib/projectLinks";
+import { requestAccessHref, walkthroughHref } from "../lib/projectLinks";
 import FlowDiagram from "../components/FlowDiagram";
 import MiniViz from "../components/MiniViz";
 import ContextDemo from "../components/ContextDemo";
@@ -87,7 +87,8 @@ const CaseStudy: React.FC = () => {
             </span>
             <div>
               <p className="eyebrow mb-1">
-                {project.discipline} · {project.status}
+                {project.discipline}
+                {project.note ? ` · ${project.note}` : ""}
               </p>
               <h1
                 data-route-heading
@@ -102,6 +103,7 @@ const CaseStudy: React.FC = () => {
 
           {/* The plain line first, the technical paragraph after it. */}
           <p className="mt-8 font-display text-2xl leading-snug text-text">{project.hook}</p>
+          {project.lens && <p className="mt-3 text-[15px] italic leading-relaxed text-text-dim">{project.lens}</p>}
           <p className="mt-4 text-[17px] leading-relaxed text-text-dim">{project.oneLiner}</p>
 
           <ul className="mt-6 flex flex-wrap gap-2">
@@ -251,7 +253,16 @@ const CaseStudy: React.FC = () => {
 
           <Section label="Source">
             <div className="flex flex-wrap items-center gap-2">
-              {project.links.requestAccess && (
+              {project.links.walkthrough && (
+                <a
+                  href={walkthroughHref(project.title)}
+                  className="flex items-center gap-2 rounded-full border border-white/[0.12] px-4 py-2 text-xs font-semibold text-text-dim transition-colors hover:border-white/25 hover:text-text"
+                >
+                  <Lock size={14} strokeWidth={2} />
+                  On my machine only · ask for a walkthrough
+                </a>
+              )}
+              {project.links.requestAccess && !project.links.walkthrough && (
                 <a
                   href={requestAccessHref(project.links.requestAccess, project.title)}
                   className="flex items-center gap-2 rounded-full border border-white/[0.12] px-4 py-2 text-xs font-semibold text-text-dim transition-colors hover:border-white/25 hover:text-text"

@@ -1,5 +1,16 @@
 import * as content from "./content";
-import { PROJECTS, RESEARCH, HUD_STATS, ATTACK_SURFACE, EXPERIENCE, CAPABILITIES } from "./content";
+import {
+  ABOUT,
+  ATTACK_SURFACE,
+  CAPABILITIES,
+  EXPERIENCE,
+  HERO,
+  HUD_STATS,
+  OUTSIDE_WORK,
+  PROJECTS,
+  RESEARCH,
+  WHY_THESE_PROBLEMS,
+} from "./content";
 import { PROJECT_VIZ } from "../lib/projectViz";
 
 /**
@@ -191,7 +202,8 @@ describe("content integrity", () => {
     // "DISCIPLINES" counted unique discipline strings, one per project.
     const projectCount = String(PROJECTS.projects.length);
     const circular = HUD_STATS.filter(
-      (s) => s.value === projectCount && s.label !== "SYSTEMS SHIPPED",
+      // "PROJECTS" is the project count under its own name, which is honest.
+      (s) => s.value === projectCount && s.label !== "PROJECTS",
     );
     expect(circular).toEqual([]);
   });
@@ -220,13 +232,18 @@ describe("content integrity", () => {
     }
   });
 
-  test("exactly four projects are flagged featured", () => {
+  test("exactly six projects are flagged featured", () => {
     // The rule is strong evidence AND a public repo, so every flagship link
     // resolves for whoever clicks it.
     const featured = PROJECTS.projects.filter((p) => p.featured);
-    expect(featured).toHaveLength(4);
+    expect(featured.map((p) => p.id).sort()).toEqual(
+      ["agent-shield", "ai-health-journal", "metalearnml", "racket-vision", "taintgate", "twin"].sort(),
+    );
+    // The owner's decision of 2026-12-24. Three of the six have no public
+    // repository, so each featured card must offer something a reader can
+    // follow: a repo link, a request, or a walkthrough.
     for (const p of featured) {
-      expect(p.links.github, `${p.id} is featured but has no public repo`).toBeTruthy();
+      expect(p.links.github ?? p.links.requestAccess, `${p.id} is featured with nothing to follow`).toBeTruthy();
     }
   });
 });
@@ -314,5 +331,23 @@ describe("project set", () => {
       expect(find(id)?.links.github, `${id} must not link a repo`).toBeUndefined();
       expect(find(id)?.links.requestAccess, `${id} needs request access`).toBeTruthy();
     }
+  });
+
+  test("a card whose repository is on no host offers a walkthrough, not access", () => {
+    // Checked on 2026-12-24: these four folders have no remote.
+    for (const id of ["twin", "freeze-gate", "taintgate", "blackbox-lab"]) {
+      expect(PROJECTS.projects.find((p) => p.id === id)?.links.walkthrough, `${id} must offer a walkthrough`).toBe(true);
+    }
+  });
+
+  test("the first sentence and the lines kept by the owner on 2026-12-24 are in place", () => {
+    expect(HERO.headline).toBe("I break AI agents on purpose so they fail in my lab, not in production.");
+    expect(HERO.method).toBe("I build the system, then the test that could prove it wrong, and I publish whichever one wins.");
+    expect(ABOUT.paragraphs).toContain(WHY_THESE_PROBLEMS);
+    expect(ABOUT.paragraphs).toContain(OUTSIDE_WORK);
+  });
+
+  test("ChatDB names its team wherever it is listed (truth.md CD1)", () => {
+    expect(PROJECTS.projects.find((p) => p.id === "chatdb")?.note).toMatch(/team of three/i);
   });
 });

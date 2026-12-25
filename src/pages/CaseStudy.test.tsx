@@ -52,11 +52,25 @@ describe("CaseStudy", () => {
   });
 
   test("private work offers request-access rather than a link that would 404", () => {
-    renderAt("/work/taintgate");
+    renderAt("/work/racket-vision");
 
     const link = screen.getByRole("link", { name: /request access/i });
     expect(link.getAttribute("href")).toMatch(/^mailto:/);
     expect(screen.queryByRole("link", { name: /^GitHub$/ })).not.toBeInTheDocument();
+  });
+
+  test("work that is on no host offers a walkthrough, since there is no repository to open", () => {
+    renderAt("/work/taintgate");
+
+    const link = screen.getByRole("link", { name: /ask for a walkthrough/i });
+    expect(link.getAttribute("href")).toMatch(/^mailto:.*Walkthrough/);
+    expect(screen.queryByRole("link", { name: /request access/i })).not.toBeInTheDocument();
+  });
+
+  test("no status badge is printed on a case study", () => {
+    renderAt("/work/taintgate");
+
+    expect(document.body.textContent).not.toMatch(/SHIPPED|PROTOTYPE/);
   });
 
   test("a project without a case study redirects home rather than showing a stub", () => {

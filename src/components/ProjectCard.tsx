@@ -38,13 +38,6 @@ export const HUE: Record<string, string> = {
   "INTERPRETABILITY / LOCAL": "#17b3b3",
 };
 
-const STATUS: Record<Project["status"], string> = {
-  SHIPPED: "text-accent-viridian",
-  PREPRINT: "text-accent-teal",
-  COURSEWORK: "text-text-faint",
-  PROTOTYPE: "text-text-dim",
-};
-
 const ProjectCard = memo(function ProjectCard({
   project,
   index,
@@ -88,9 +81,9 @@ const ProjectCard = memo(function ProjectCard({
                 {String(mission)}
               </span>
               <span className="eyebrow">{project.discipline}</span>
-              <span className={`text-[10px] font-bold uppercase tracking-wide ${STATUS[project.status]}`}>
-                {project.status}
-              </span>
+              {project.note && (
+                <span className="text-[10px] font-bold uppercase tracking-wide text-text-faint">{project.note}</span>
+              )}
             </div>
             <h3 className="font-display text-xl text-text">{project.title}</h3>
             <p className="mt-0.5 text-[13px] text-text-faint">{project.subtitle}</p>

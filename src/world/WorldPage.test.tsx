@@ -121,11 +121,27 @@ describe("the world page", () => {
     }
   });
 
-  test("the list says what the badges mean", () => {
+  test("no status badge is shown anywhere on the world page", async () => {
+    open("/");
+    const list = screen.getByRole("navigation", { name: /districts and projects/i });
+    await userEvent.click(within(list).getByRole("button", { name: /^Freeze Gate/i }));
+
+    expect(document.body.textContent).not.toMatch(/SHIPPED|PROTOTYPE|Shipped:|Prototype:/);
+  });
+
+  test("ChatDB keeps its team note where it is listed", () => {
     open("/");
 
     const list = screen.getByRole("navigation", { name: /districts and projects/i });
-    expect(list).toHaveTextContent(/shipped: the code is public/i);
+    expect(within(list).getByRole("button", { name: /^ChatDB.*team of three/i })).toBeInTheDocument();
+  });
+
+  test("the first screen says what he does and how he works", () => {
+    open("/");
+
+    const identity = screen.getByRole("banner");
+    expect(identity).toHaveTextContent("I break AI agents on purpose so they fail in my lab, not in production.");
+    expect(identity).toHaveTextContent(HERO.method);
   });
 
   test("choosing a district sends the camera there", async () => {
@@ -140,10 +156,20 @@ describe("the world page", () => {
 });
 
 describe("the tour", () => {
-  const order = WORLD.districts.flatMap((d) => d.stations.map((s) => s.id));
+  const featured = PROJECTS.projects.filter((p) => p.featured).map((p) => p.id);
+  const order = [
+    ...featured,
+    ...WORLD.districts.flatMap((d) => d.stations.map((s) => s.id)).filter((id) => !featured.includes(id)),
+  ];
   const titleOf = (id: string) => PROJECTS.projects.find((p) => p.id === id)!.title;
 
-  test("the button starts a tour that visits every project once, in list order, then starts over", async () => {
+  test("the tour starts with the six featured projects", () => {
+    expect(order.slice(0, 6).sort()).toEqual(
+      ["agent-shield", "ai-health-journal", "metalearnml", "racket-vision", "taintgate", "twin"].sort(),
+    );
+  });
+
+  test("the button starts a tour that visits every project once, featured first, then starts over", async () => {
     open("/");
     await userEvent.click(within(screen.getByRole("banner")).getByRole("button"));
 
@@ -175,17 +201,47 @@ describe("the tour", () => {
 });
 
 describe("the game", () => {
-  const order = WORLD.districts.flatMap((d) => d.stations.map((s) => s.id));
+  const featured = PROJECTS.projects.filter((p) => p.featured).map((p) => p.id);
+  const order = [
+    ...featured,
+    ...WORLD.districts.flatMap((d) => d.stations.map((s) => s.id)).filter((id) => !featured.includes(id)),
+  ];
   const titleOf = (id: string) => PROJECTS.projects.find((p) => p.id === id)!.title;
   const list = () => screen.getByRole("navigation", { name: /districts and projects/i });
   const pick = (id: string) =>
     userEvent.click(within(list()).getByRole("button", { name: new RegExp(`^${titleOf(id)}\\b`, "i") }));
+  /** Open a building from the list, then let the rover get there. */
+  const visit = async (id: string) => {
+    await pick(id);
+    const scene = await sceneCallbacks();
+    act(() => scene.onNear(id));
+  };
 
-  test("opening a building marks it seen and moves the count", async () => {
+  test("opening a building from the list does not count until the rover arrives", async () => {
+    open("/");
+    await pick(order[3]);
+    expect(within(list()).getByText(`Seen 0 of ${order.length}`)).toBeInTheDocument();
+
+    const scene = await sceneCallbacks();
+    act(() => scene.onNear(order[3]));
+
+    expect(within(list()).getByText(`Seen 1 of ${order.length}`)).toBeInTheDocument();
+  });
+
+  test("driving past a building without opening it does not count", async () => {
+    open("/");
+    const scene = await sceneCallbacks();
+
+    act(() => scene.onNear(order[4]));
+
+    expect(within(list()).getByText(`Seen 0 of ${order.length}`)).toBeInTheDocument();
+  });
+
+  test("arriving at an opened building marks it seen and moves the count", async () => {
     open("/");
     expect(within(list()).getByText(`Seen 0 of ${order.length}`)).toBeInTheDocument();
 
-    await pick(order[3]);
+    await visit(order[3]);
 
     expect(within(list()).getByText(`Seen 1 of ${order.length}`)).toBeInTheDocument();
     expect(within(list()).getByRole("button", { name: new RegExp(`^${titleOf(order[3])}\\b.*seen`, "i") })).toBeInTheDocument();
@@ -193,16 +249,16 @@ describe("the game", () => {
 
   test("opening the same building twice counts once", async () => {
     open("/");
-    await pick(order[3]);
-    await pick(order[3]);
+    await visit(order[3]);
+    await visit(order[3]);
 
     expect(within(list()).getByText(`Seen 1 of ${order.length}`)).toBeInTheDocument();
   });
 
   test("what was seen is remembered on the next visit", async () => {
     const first = open("/");
-    await pick(order[0]);
-    await pick(order[5]);
+    await visit(order[0]);
+    await visit(order[5]);
     first.unmount();
 
     open("/");
@@ -215,7 +271,7 @@ describe("the game", () => {
     open("/");
     expect(screen.queryByRole("region", { name: /all .* seen/i })).toBeNull();
 
-    await pick(order[order.length - 1]);
+    await visit(order[order.length - 1]);
 
     const ask = screen.getByRole("region", { name: /all .* seen/i });
     expect(within(ask).getByRole("link", { name: /email/i })).toHaveAttribute("href", `mailto:${CONTACT.email}`);
@@ -224,7 +280,7 @@ describe("the game", () => {
 
   test("the visitor can start over", async () => {
     open("/");
-    await pick(order[0]);
+    await visit(order[0]);
 
     await userEvent.click(within(list()).getByRole("button", { name: /start over/i }));
 

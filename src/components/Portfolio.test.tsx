@@ -23,7 +23,14 @@ describe("Portfolio", () => {
     // the previous hero asked of them.
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(HERO.name);
     expect(screen.getByText(HERO.roleLabel)).toBeInTheDocument();
-    expect(screen.getByText(HERO.headline)).toBeInTheDocument();
+    // The headline is also Agent Shield's own line, so it is looked for in the hero.
+    expect(document.getElementById("hero")).toHaveTextContent(HERO.headline);
+  });
+
+  test("no status badge is printed on the one page version", () => {
+    renderHome();
+
+    expect(document.body.textContent).not.toMatch(/SHIPPED|PROTOTYPE/);
   });
 
   test("resume and primary CTA are both reachable from the hero", () => {
@@ -116,14 +123,14 @@ describe("Portfolio", () => {
     ).not.toBeInTheDocument();
   });
 
-  test("the featured projects link to the four flagship case studies", () => {
+  test("the featured projects link to the six flagship case studies", () => {
     renderHome();
 
     const hrefs = screen
       .getAllByRole("link", { name: /Read the case study for/i })
       .map((el) => el.getAttribute("href"));
 
-    for (const id of ["agent-shield", "metalearnml", "ai-health-journal", "sourcewarden"]) {
+    for (const id of ["agent-shield", "metalearnml", "ai-health-journal", "twin", "taintgate", "racket-vision"]) {
       expect(hrefs).toContain(`/work/${id}`);
     }
   });

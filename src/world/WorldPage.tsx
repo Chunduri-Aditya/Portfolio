@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useReducedMotion } from "framer-motion";
-import { CONTACT, HERO, PROJECTS, type Project, type ProjectStatus } from "../data/content";
+import { CONTACT, HERO, OUTSIDE_WORK, PROJECTS, type Project } from "../data/content";
 import { hasCaseStudy } from "../lib/caseStudies";
 import { Icon } from "../lib/iconMap";
 import { readSeen, writeSeen } from "./seen";
@@ -10,17 +10,18 @@ import type { WorldHandle } from "./worldScene";
 
 const WORLD_URL = `${import.meta.env.BASE_URL}world/world.glb`;
 
-const STATUS: Record<ProjectStatus, string> = {
-  SHIPPED: "text-accent-viridian",
-  PREPRINT: "text-accent-teal",
-  COURSEWORK: "text-text-faint",
-  PROTOTYPE: "text-text-dim",
-};
-
 const PROJECT_BY_ID = new Map(PROJECTS.projects.map((p) => [p.id, p]));
 
-/** The tour visits every project once, district by district, in the order of the list. */
-const TOUR = WORLD.districts.flatMap((d) => d.stations.map((s) => s.id));
+/**
+ * The tour visits every project once: the six featured ones first, so a
+ * visitor who stops early has seen the strongest work, then the rest district
+ * by district.
+ */
+const FEATURED = PROJECTS.projects.filter((p) => p.featured).map((p) => p.id);
+const TOUR = [
+  ...FEATURED,
+  ...WORLD.districts.flatMap((d) => d.stations.map((s) => s.id)).filter((id) => !FEATURED.includes(id)),
+];
 
 /**
  * What each district is about, for a reader who is not an engineer. The names
@@ -112,14 +113,6 @@ const WorldPage: React.FC = () => {
 
   const chooseProject = useCallback((id: string) => {
     panelOpen.current = true;
-    // Opening a building is what counts as having seen it.
-    setSeen((before) => {
-      if (before.has(id)) return before;
-      const after = new Set(before).add(id);
-      writeSeen(after);
-      if (after.size === TOUR.length) setAskOpen(true);
-      return after;
-    });
     setChosen(id);
     setDistrict(districtOf(id)?.key ?? null);
     world.current?.setHighlight(id);
@@ -140,6 +133,20 @@ const WorldPage: React.FC = () => {
     setSeen(none);
     setAskOpen(false);
   }, []);
+
+  // A building counts as seen when its panel is open and the rover stands
+  // beside it. A click in the list opens the panel at once and sends the rover,
+  // so nobody waits to read, but the count moves only when the rover arrives.
+  useEffect(() => {
+    if (!chosen || near !== chosen) return;
+    setSeen((before) => {
+      if (before.has(chosen)) return before;
+      const after = new Set(before).add(chosen);
+      writeSeen(after);
+      if (after.size === TOUR.length) setAskOpen(true);
+      return after;
+    });
+  }, [chosen, near]);
 
   // The scene marks seen buildings on the ground.
   useEffect(() => {
@@ -357,9 +364,7 @@ const WorldPage: React.FC = () => {
           {hoveredProject && (
             <>
               <p className="whitespace-nowrap text-sm font-semibold text-text">{hoveredProject.title}</p>
-              <p className={`font-mono text-[10px] uppercase tracking-[0.14em] ${STATUS[hoveredProject.status]}`}>
-                {hoveredProject.status}
-              </p>
+              <p className="max-w-[16rem] text-[11px] leading-snug text-text-dim">{hoveredProject.subtitle}</p>
             </>
           )}
         </div>
@@ -386,7 +391,8 @@ const WorldPage: React.FC = () => {
           </span>
         </div>
         <p className="font-display text-3xl leading-[1.05] text-text lg:text-[2.6rem]">{HERO.roleLabel}</p>
-        <p className="mt-3 text-sm leading-relaxed text-text-dim lg:mt-4 lg:text-base">{HERO.headline}</p>
+        <p className="mt-3 text-sm leading-relaxed text-text lg:mt-4 lg:text-base">{HERO.headline}</p>
+        <p className="mt-2 text-[13px] leading-relaxed text-text-dim">{HERO.method}</p>
         <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 lg:mt-7">
           <button
             type="button"
@@ -442,10 +448,11 @@ const WorldPage: React.FC = () => {
           </div>
           <h2 className="font-display text-2xl leading-tight text-text">{chosenProject.title}</h2>
           <p className="mt-1 text-sm text-text-dim">{chosenProject.subtitle}</p>
-          <p className={`mt-2 font-mono text-[11px] uppercase tracking-[0.14em] ${STATUS[chosenProject.status]}`}>
-            {chosenProject.status}
-          </p>
+          {chosenProject.note && (
+            <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-text-dim">{chosenProject.note}</p>
+          )}
           <p className="mt-3 text-sm leading-relaxed text-text">{chosenProject.hook}</p>
+          {chosenProject.lens && <p className="mt-2 text-[13px] italic leading-relaxed text-text-dim">{chosenProject.lens}</p>}
           <ul className="mt-3 flex flex-wrap gap-1.5">
             {chosenProject.tags.slice(0, 5).map((tag) => (
               <li key={tag} className="rounded-full border border-white/[0.12] px-2.5 py-0.5 text-[11px] text-text-dim">
@@ -567,8 +574,10 @@ const WorldPage: React.FC = () => {
         >
           <p className="eyebrow mb-2 text-accent-gold">All {TOUR.length} seen</p>
           <h2 className="font-display text-2xl leading-tight text-text">You have been through all of it.</h2>
+          <p className="mt-2 text-sm leading-relaxed text-text">{HERO.method}</p>
+          <p className="mt-2 text-sm leading-relaxed text-text-dim">{OUTSIDE_WORK}</p>
           <p className="mt-2 text-sm leading-relaxed text-text-dim">
-            If any of it is close to what you are building, I would like to hear about it.
+            If you are hiring, or know someone who is, write to me.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
             <a
@@ -655,7 +664,7 @@ const WorldPage: React.FC = () => {
                       onFocus={() => world.current?.point(p.id)}
                       onBlur={() => world.current?.point(null)}
                       aria-current={chosen === p.id ? "true" : undefined}
-                      aria-label={`${p.title}, ${p.status.toLowerCase()}${seen.has(p.id) ? ", seen" : ""}`}
+                      aria-label={`${p.title}${p.featured ? ", start here" : ""}${p.note ? `, ${p.note}` : ""}${seen.has(p.id) ? ", seen" : ""}`}
                       className={`flex w-full items-baseline justify-between gap-3 rounded-lg py-1 pl-2 pr-2 text-left text-sm hover:bg-white/[0.06] ${chosen === p.id || hovered === p.id ? "bg-white/[0.06] text-text" : "text-text"}`}
                     >
                       <span>
@@ -668,9 +677,14 @@ const WorldPage: React.FC = () => {
                         </span>
                         {p.title}
                       </span>
-                      <span className={`shrink-0 font-mono text-[10px] uppercase tracking-[0.1em] ${STATUS[p.status]}`}>
-                        {p.status}
-                      </span>
+                      {p.featured && (
+                        <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 self-center rounded-full bg-accent-gold" />
+                      )}
+                      {p.note && (
+                        <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.1em] text-text-faint">
+                          Team of three
+                        </span>
+                      )}
                     </button>
                   </li>
                 ))}
@@ -678,11 +692,9 @@ const WorldPage: React.FC = () => {
             </li>
           ))}
         </ul>
-        {/* What the badges mean, by the rule the cards are held to. */}
-        <p className="mt-4 border-t border-white/[0.1] pt-3 text-[11px] leading-relaxed text-text-dim">
-          <span className="font-mono uppercase tracking-[0.1em] text-accent-viridian">Shipped</span>: the code is public,
-          its README says how to run it, and a test or result is on record.{" "}
-          <span className="font-mono uppercase tracking-[0.1em] text-text">Prototype</span>: not all three yet.
+        <p className="mt-4 flex items-center gap-2 border-t border-white/[0.1] pt-3 text-[11px] leading-relaxed text-text-dim">
+          <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent-gold" />
+          Start with these six. The tour does.
         </p>
       </nav>
     </main>
