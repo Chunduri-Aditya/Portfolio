@@ -43,6 +43,7 @@ const HowIWork: React.FC = () => (
       <section aria-label="Who built what" className="mt-10 border-t border-white/[0.08] pt-8">
         <h2 className="eyebrow mb-3">Who built what</h2>
         <p className="max-w-2xl text-[15px] leading-relaxed text-text">{BUILD_METHOD.sentence}</p>
+        <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-text-dim">{BUILD_METHOD.example}</p>
       </section>
     )}
 

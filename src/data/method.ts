@@ -65,16 +65,21 @@ export const HOW_I_WORK = {
 
 /**
  * Who built what. truth.md marks this sentence "Record only, never print" on
- * the rows of every project, so it stays off the site until the owner has
- * applied the change that lifts that limit for the portfolio (drafted on
- * 2026-12-24 in career-ops output/portfolio-check-2026-12-24). Then set
- * `cleared` to true: the "How I work" page and the six featured case studies
- * print it. The sentence is his, from his READMEs of 2026-12-23.
+ * the rows of every project, so it stays off the site until the owner has run
+ * career-ops output/portfolio-check-2026-12-24/truth-change/apply-truth-portfolio.sh,
+ * which adds rows BM1 (the sentence, for the portfolio and READMEs) and JR1
+ * (the example). Then set `cleared` to true: the "How I work" page prints both
+ * and the six featured case studies print the sentence. The sentence is his,
+ * from his READMEs of 2026-12-23. The example names no model and does not say
+ * that he reviewed the code himself, as JR1 requires.
  */
 export const BUILD_METHOD = {
   cleared: false,
+  rows: ["BM1", "JR1"],
   sentence:
     "Built with AI coding agents as a supporting tool. The architecture, the thinking and the planning are mine.",
+  example:
+    "One checked example from Agent Shield: before the judge run of study S1 on 2026-10-15, a model reviewer in a fresh context asked for changes to the judge code, 1 blocking item and 6 to fix. Those were fixed, and the run was launched from the commit that holds the mutation record.",
 };
 
 export interface EvalCase {
