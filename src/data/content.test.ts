@@ -326,8 +326,11 @@ describe("project set", () => {
   test("links follow the 2026-11-19 visibility table in METRICS.md", () => {
     // Public and past the exposure gate: the Persona RAG repo.
     expect(find("persona-rag")?.links.github).toBe("https://github.com/Chunduri-Aditya/Personal-persona-chatbot");
+    // Public by the owner's decision of 2026-12-24 (truth.md RM1).
+    expect(find("ai-remixmate")?.links.github).toBe("https://github.com/Chunduri-Aditya/ai-remixmate");
+    expect(find("ai-remixmate")?.links.requestAccess).toBeUndefined();
     // Private, no remote, or failed the exposure gate: request access only.
-    for (const id of ["twin", "ai-remixmate", "company-agents", ...NEW]) {
+    for (const id of ["twin", "company-agents", ...NEW]) {
       expect(find(id)?.links.github, `${id} must not link a repo`).toBeUndefined();
       expect(find(id)?.links.requestAccess, `${id} needs request access`).toBeTruthy();
     }

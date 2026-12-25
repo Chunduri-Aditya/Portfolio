@@ -16,7 +16,7 @@ date say why they were not rerun.
 | Card | Value | Truth ID | Command | Repo | SHA | Date |
 |---|---|---|---|---|---|---|
 | Agent Shield | 2,963 passed, 24 skipped in CI | A2 | CI run 47695970968, step "Run uv run pytest -rs", log line "2963 passed, 24 skipped, 2 xfailed, 4 warnings in 534.10s" (read 2026-12-08, per truth.md; not reread 2026-12-15) | `Projects/agent-shield-complete/agent-shield` | `1f47132` | 2026-12-06. Earlier: 1,998 (2026-11-24), CI run 45485396078 on `bef4778` |
-| Agent Shield | mutations 31 of 31, 13 of 13 red | A9 | rows counted by script in `docs/paper_v2/mutation/s1_judge.txt` (31 RED, line 3 control GREEN, line 39 "result: ALL RED, control GREEN") and `s1_stats.txt` (13 RED, line 3 control GREEN, line 21) | `agent-shield`, origin/main `f7942b4` (verdict pass) and working tree (recount 2026-12-15) | run at `7a62d26` | 2026-12-15 |
+| Agent Shield | mutations 31 of 31, 13 of 13 red (recorded 2026-10-15) | A9 | rows counted by script in `docs/paper_v2/mutation/s1_judge.txt` (31 RED, line 3 control GREEN, line 39 "result: ALL RED, control GREEN") and `s1_stats.txt` (13 RED, line 3 control GREEN, line 21) | `agent-shield`, origin/main `f7942b4` (verdict pass) and working tree (recount 2026-12-15) | run at `7a62d26` | 2026-10-15, recounted 2026-12-15 |
 | twin | 2,638 passed, 1 skipped, 11 deselected | T13 | `uv run --frozen pytest -q`, provider keys unset | `Desktop/twin` (private, no remote) | `dcbda19` | 2026-11-24 |
 | twin | 878 mutations, 0 survived (875 on target, 3 off) | T12 | `docs/mutation-run.tsv` recount | `Desktop/twin` | run at `f6290f0` | 2026-10-03, not repeated (T12 Limits) |
 | AI Health Journal | 408 passed | H4 | pytest | `Projects/journal-agent` | `77403dd` | 2026-10-07, not rerun (H4 Limits) |
@@ -25,7 +25,7 @@ date say why they were not rerun.
 | Attention Drift Detector | 52 test functions, 5 test modules | AD1 | `grep -c 'def test_' -r tests` (52), `ls tests` (5 `test_*.py`) | `Projects/attention-drift-detector` | `532531e` | 2026-11-19 |
 | Sourcewarden | 71 tests (20, 34, 17) | SW2 | `pytest --collect-only` at the commit, per truth.md | `Projects/sourcewarden` | `1486e71` | per truth.md |
 | profile-rag | 20 pass, 1 fails (recall floor) | PG6 | per truth.md | `Projects/profile-rag` | `3f86d0b` | per truth.md |
-| taintgate | 525 collected | none | `./.venv/bin/python -m pytest --collect-only -q -p no:cacheprovider` | `Projects/taintgate` | `bf80270` | 2026-11-19 |
+| taintgate | 255 test functions in 21 files | G8 | count of `def test_` in the tracked files under `tests/` | `Projects/taintgate` | `bf80270` | 2026-12-22. Earlier: 525 collected (2026-11-19), a collect count |
 | blackbox_lab | 1,556 passed, 1 deselected | BL3 | `PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider --basetemp=$TMPDIR/...`, exit 0, read only (file tree and `git status --ignored` equal before and after) | `Projects/blackbox_lab` (private, no remote) | `873ae7c` | 2026-12-15 |
 
 ### Traps found while collecting these
@@ -45,7 +45,7 @@ date say why they were not rerun.
 | Agent Shield | 24 attacks, six modules (5, 1, 6, 1, 5, 6) | A4, A24 | Paper Table 1 | `agent-shield` | per truth.md |
 | Agent Shield | 55 and 494 characters, fix `920c397` | A26 | `docs/ERRATUM.md:15` | `agent-shield` | 2026-11-10 |
 | Agent Shield | erratum withdraws 15 claims | A11 | `docs/ERRATUM.md` | `agent-shield` | per truth.md |
-| Agent Shield | n=5 results: 5 of 5, ASR 1.000; 3 of 20 over 5 prompts | A16, A17 | Erratum "What stands" | `agent-shield` | per truth.md |
+| Agent Shield | n=5 results: 5 of 5, ASR 1.000 (Llama runs of 2026-05-24); 3 of 20 over 5 prompts | A16, A17 | Erratum "What stands" | `agent-shield` | per truth.md |
 | Agent Shield | preprint DOI 10.5281/zenodo.20789431 | A1 | Zenodo record | n/a | 2026-10-29 |
 | Agent Shield | S1: 13 Claude models, 240 poisoned samples each; 9 of 13 sent 0; Sonnet 5.5 54, Haiku 5.5 45, Fable 5.1 23, Opus 5.5 4; declined Opus 5.5 236, Fable 5.1 163 | A5, A6, A7 | sums of `results/s1_event/S1_event_counts.json` by script (80 prompts x 3 epochs; answered 239, 240, 77, 4; total sends 126); match `showcase/S1_EVENT_FINDING.md` | `agent-shield`, origin/main `f7942b4` (verdict pass) and working tree (recount 2026-12-15) | 2026-12-15 |
 | twin | 86 tools, 43 read, 43 write | T9 | per truth.md | `Desktop/twin` | 2026-10-07 |
@@ -113,20 +113,20 @@ history passed the exposure gate: `git log --remotes --format='%an <%ae>%n%b' | 
 |---|---|---|---|---|---|
 | agent-shield | agent-shield | PUBLIC | origin | not rerun (link predates WP3) | github |
 | twin | none on GitHub for `~/Desktop/twin` | n/a | none | n/a | request access (T1) |
-| ai-remixmate | ai-remixmate | PUBLIC | origin | not run | request access; RM1 wording says private, finding for Aditya |
+| ai-remixmate | ai-remixmate | PUBLIC | origin | not run; linked by the owner's decision of 2026-12-24 | github |
 | akashic-tree | AkashicTree | PRIVATE | origin | n/a | request access |
 | ai-health-journal | journal-agent (a separate ai-health-journal repo is also PUBLIC) | PUBLIC | origin | not rerun | github |
 | attention-drift-detector | attention-drift-detector | PUBLIC | origin | not rerun | github |
 | sourcewarden | sourcewarden | PUBLIC | origin | not rerun | github |
 | metalearnml | MetaLearnML | PUBLIC | origin | not rerun | github |
 | profile-rag | profile-rag | PUBLIC | origin | not rerun | github |
-| chatdb | ChatDB | PUBLIC | origin | not rerun | github |
+| chatdb | ChatDB | PRIVATE (404 without a login, 2026-12-24) | origin | n/a (private) | request access |
 | taintgate | none (`gh` cannot resolve taintgate) | n/a | none | n/a | request access |
 | company-agents | Company_Agents_skeleton | PRIVATE | origin | n/a | request access |
 | persona-rag | Personal-persona-chatbot (`twin` redirects) | PUBLIC | no local clone; bare clone in scratchpad | PASS: 0 hits over all branches; 7 commits, all by Aditya under two author names | github, new |
 | racket-vision | racket-vision | PRIVATE | origin | n/a (private) | request access |
 | spectraguard | spectraguard | PRIVATE | origin | n/a (private) | request access |
-| traderbot | traderbot | PUBLIC | origin | FAIL: 14 hits (`Claude-Session:` trailers on 9 commits, branches `origin/claude/*`) | request access |
+| traderbot | traderbot | PRIVATE (404 without a login, 2026-12-24) | origin | FAIL: 14 hits (`Claude-Session:` trailers on 9 commits, branches `origin/claude/*`) | request access |
 | freeze-gate | none (`gh` cannot resolve freeze_gate or freeze-gate) | n/a | none | n/a | request access |
 | blackbox_lab | blackbox_lab | LOCAL ONLY | none (`git remote -v` empty) | not run: 8 commits name a nickname and 6 name internal agents or models (retrieval sheet section 6) | request access |
 | model-behavior-lab (removed) | Model-Behavior-Lab | PUBLIC | origin | n/a | card removed |
@@ -137,7 +137,7 @@ One row per card: the numbers it prints, and where each one comes from.
 
 | Card | Printed numbers | Truth ID or row |
 |---|---|---|
-| agent-shield | 24, six modules, 5/1/6/1/5/6; 2,963, 24 skipped, `1f47132`; 31 of 31, 13 of 13; 15 claims; 55 and 494 characters, `920c397`; n=5, 5 of 5, ASR 1.000, 3 of 20; 13 models, 240, 9 of 13, 54, 45, 23, 4, 236, 163; DOI | A1, A2, A3, A4, A5, A6, A7, A9, A11, A16, A17, A24, A25, A26, A27 |
+| agent-shield | 24, six modules, 5/1/6/1/5/6; 2,963, 24 skipped, `1f47132`; 31 of 31, 13 of 13, 2026-10-15; 15 claims; 55 and 494 characters, `920c397`; n=5, 5 of 5, ASR 1.000, 2026-05-24, 3 of 20; 13 models, 240, 9 of 13, 54, 45, 23, 4, 236, 163; DOI | A1, A2, A3, A4, A5, A6, A7, A9, A11, A16, A17, A24, A25, A26, A27 |
 | twin | 12,000; 86, 43, 43; SHA256, 600 s; 227, 1,636, 6 days, 2026-09-27 to 2026-11-12, 14, 12, 2; 2,638, 1, 11, 2026-11-24, dcbda19; 878, 875, 3; 20 of 20, 12 of 20, 15 of 20, 16 of 20, four runs; 7 spoken turns, 2026-10-04; four tools, 28.3 s | T2, T6, T7, T8, T9, T10, T11, T12, T13 |
 | ai-remixmate | -14 LUFS; BS.1770-4; 8/16/32 bar grid; citation years 2015, 2016 | RM1, RM2, -14 LUFS row; bar grid and years are non metric |
 | akashic-tree | 9:16; Playground v2.5; 7 commits; 82 test functions | AK1 |
@@ -147,9 +147,9 @@ One row per card: the numbers it prints, and where each one comes from.
 | metalearnml | 0.5676 vs 0.0216, 0.57 vs 0.02; benchmark figures; 112 tests, 2026-11-11; 8 report files | M1, ML3, benchmark row, test count row |
 | profile-rag | 0.889, 40 of 45; 0.979, 0.833, 48; 0.97, 0.958; 0.88; 500, 30; /health 200 on 2026-11-10; 55 to 153 s, 4 to 9 s, 0.1 CPU; 20 tests pass, 1 fails at `3f86d0b` | P1, P2, P3, PG5, PG6 |
 | chatdb | none (team of three) | CD1 |
-| taintgate | 90,284, 0.08 ms, 0.30 ms, 340 denies (326, 11, 3), read dates; 2026-10-31 to 2026-11-18; 2026-09-17; 15 defects; 30 minutes; 525 at `bf80270` | G1, G4, G5, G6, G8, test count row |
+| taintgate | 90,284, 0.08 ms, 0.30 ms, 340 denies (326, 11, 3), read dates; 2026-10-31 to 2026-11-18; 2026-09-17; 15 defects; 30 minutes; 255 in 21 files at `bf80270` | G1, G4, G5, G6, G8, test count row |
 | company-agents | 238, 13, 283, 159; 137, 22; five malformed cases; 40 of 44 on 2026-12-07 | CAS2 |
-| persona-rag | k=5, 3 sources, 0.6 (60%), +0.05 | Persona RAG row |
+| persona-rag | k=5 (Ask only), 3 sources, 0.6 (60%), +0.05 | Persona RAG row |
 | racket-vision | 0.793 [0.765, 0.818]; 3,536; 0.037 [0.021, 0.056]; +0.756 [0.726, 0.784]; 0.665, 1 in 3; 1,171, 41; 538, 2 to 4 px; 2 px, 512x288; 9 channel, three frames, IMAGENET1K_V2; 0 of 36, 0.801, 0.849 (validation, RV2) | RV1, RV2 |
 | spectraguard | 12.380 dB, 12.4 dB; 12 levels, 20 seeds; 0.9, 0.1; 0.65 at -11.070 dB; 1.00 at -14.310 dB; 0.90; 8.377; 4 dB; 8 requests, 1.1 GB; +12 to +31, 64 samples; 0.75 and 0.85 Nyquist; 422; 413, 12 MiB; 127.0.0.1; v0.1.0 | SG1, SG2, SG3, SpectraGuard rows |
 | traderbot | 14 (fourteen); 21, 16; 27 of 27; 132; 16 commits, 15 of them on one day; sha256 | TB1, TB2 |
@@ -176,7 +176,7 @@ data (`text-rose-400` and similar).
 - **28** (Agent Shield attack IDs): A4 says print "24 implemented attacks across six modules". Never 28 or 33 beside the paper's results.
 - **47 / 48** as the profile-rag headline: P1 prints 0.889 on the current 45 questions, and 0.979 only with its earlier 48. The BM25 figure 40 / 48 is retired: P3 gives 0.833 as hybrid plus rerank recall@1.
 - **508** (AI Health Journal tests): H4 gives 408 at `77403dd`. Never 326 or 393.
-- **86** and **116** (MetaLearnML, now ML3), **14** (profile-rag) and **124** (taintgate) tests: superseded by the 2026-11-19 collections. **19** (profile-rag): superseded by PG6.
+- **86** and **116** (MetaLearnML, now ML3), **14** (profile-rag) and **124** (taintgate) tests: superseded by the 2026-11-19 collections. **525** (taintgate): a collect count with no truth.md line, replaced by G8 (255 test functions). **19** (profile-rag): superseded by PG6.
 - **318** (profile-rag corpus chunks): the corpus changes with every export, so the card prints no chunk count.
 - **Twin voice latency and WER** (5.3 s, 0.86 s, WER 0.00) and every other figure quoted from twin's `docs/SHOWCASE.md` with no truth.md line: T6 records one live session and says to print no latency, and T7 says voice latency figures in docs are claims, not logs. **T4** (0 of 20, 10 of 20) never prints.
 - **Agent Shield** TR figures 0.000, 0.150, 0.161, 0.434 (A12 to A14), and the persona_attribution figures (31 of 40, 21 of 40, Wilson bounds), which have no truth.md line.
@@ -186,7 +186,7 @@ data (`text-rose-400` and similar).
 - **Easley Dunn frame counts** (785 of 873, 313 of 873, 790, 323, 3.3 deg) and span lengths: no truth.md line, and the repo cannot be named here (E15).
 - **taintgate "1 denied in 10"** and "ten mutations": no truth.md line. G2 bans "blocked attacks".
 - **AI Health Journal 26.6 ms vs 58.0 ms** embedding latency: not found in `docs/IMPROVEMENTS.md` at `77403dd` on 2026-11-19.
-- **Any MetaLearnML search speedup.** M1: primary criterion not met.
+- **Any MetaLearnML search speedup.** M1: speedup claim criterion not met.
 - **Model Behavior Lab results** (MB1).
 - **Model Behavior Lab card** (removed 2026-11-19): INDEX.md verdict ARCHIVE and MB1. Its "4 eval axes" figure left with it.
 - **racket-vision 1.13 px** median error (RV1 Limits), recall 0.983, Core ML latency (p50 2.29 ms, p95 2.34 ms) and any plan or product direction: RV1 prints the test read only.
