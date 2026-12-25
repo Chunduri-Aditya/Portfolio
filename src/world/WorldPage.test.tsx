@@ -148,7 +148,7 @@ describe("the world page", () => {
     open("/");
 
     const identity = screen.getByRole("banner");
-    expect(identity).toHaveTextContent("I break AI agents on purpose so they fail in my lab, not in production.");
+    expect(identity).toHaveTextContent("I have watched my own mind in meditation for more than eight years. I watch AI models the same way: find the pattern, then test whether it is really there.");
     expect(identity).toHaveTextContent(HERO.method);
   });
 

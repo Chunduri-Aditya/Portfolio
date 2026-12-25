@@ -344,7 +344,7 @@ describe("project set", () => {
   });
 
   test("the first sentence and the lines kept by the owner on 2026-12-24 are in place", () => {
-    expect(HERO.headline).toBe("I break AI agents on purpose so they fail in my lab, not in production.");
+    expect(HERO.headline).toBe("I have watched my own mind in meditation for more than eight years. I watch AI models the same way: find the pattern, then test whether it is really there.");
     expect(HERO.method).toBe("I build the system, then the test that could prove it wrong, and I publish whichever one wins.");
     expect(ABOUT.paragraphs).toContain(WHY_THESE_PROBLEMS);
     expect(ABOUT.paragraphs).toContain(OUTSIDE_WORK);

@@ -110,12 +110,15 @@ export const HERO: HeroContent = {
    * asserted above them.
    */
   /*
-   * Chosen by the owner on 2026-12-24 after two blind readers stumbled on
-   * "Building agentic systems, evaluation infrastructure, and production AI
-   * applications": one could not say what it meant, the other found nothing
-   * in production. This is Agent Shield's own line, and it says the focus.
+   * Chosen by the owner on 2026-12-24, his second choice that day. The first,
+   * Agent Shield's line about breaking agents on purpose, replaced "Building
+   * agentic systems, evaluation infrastructure, and production AI
+   * applications", which two blind readers stumbled on. This one says what he
+   * brings that others do not: the meditation is truth.md row INT1. It states
+   * a way of looking, and makes no claim that a model and a mind are alike.
    */
-  headline: "I break AI agents on purpose so they fail in my lab, not in production.",
+  headline:
+    "I have watched my own mind in meditation for more than eight years. I watch AI models the same way: find the pattern, then test whether it is really there.",
   method: "I build the system, then the test that could prove it wrong, and I publish whichever one wins.",
   ctas: {
     primary: { label: "View Engineering Work", iconName: "Terminal", targetSection: "projects" },
