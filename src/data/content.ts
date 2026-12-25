@@ -99,7 +99,8 @@ export interface HeroContent {
 
 export const HERO: HeroContent = {
   name: "Aditya Chunduri",
-  roleLabel: "ML / AI Engineer",
+  // Chosen by the owner on 2026-12-24 in place of "ML / AI Engineer": the job and the focus in one line.
+  roleLabel: "AI Engineer, Evaluation and Agent Security",
   availability: "open to work",
   /*
    * The old headline, "I ship ML systems, then measure whether they actually

@@ -503,7 +503,7 @@ const WorldPage: React.FC = () => {
             {HERO.availability}
           </span>
         </div>
-        <p className="font-display text-2xl leading-[1.05] text-text lg:text-[2.6rem]">{HERO.roleLabel}</p>
+        <p className="font-display text-2xl leading-[1.08] text-text lg:text-[2rem]">{HERO.roleLabel}</p>
         <p className="mt-3 text-sm leading-relaxed text-text lg:mt-4 lg:text-base">{HERO.headline}</p>
         {/* How he works, in one line, and the way to the page that shows it. */}
         <Link
