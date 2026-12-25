@@ -17,7 +17,7 @@ export const PROJECT_VIZ: Record<string, { title: string; bars: Bar[] }> = {
     ],
   },
   metalearnml: {
-    title: "Ranking quality — median Spearman ρ vs baselines",
+    title: "Ranking quality: median Spearman ρ vs baselines",
     bars: [
       { label: "Random", value: 0.0216, max: 0.6, display: "0.02", hue: "#7d8f97" },
       { label: "Proxy only", value: 0.0288, max: 0.6, display: "0.03", hue: "#6d82e8" },

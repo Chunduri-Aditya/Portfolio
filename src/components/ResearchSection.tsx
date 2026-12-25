@@ -88,7 +88,7 @@ const PubFile: React.FC<{
 const ResearchSection: React.FC = () => (
   <AnimatedSection id="research" labelledBy="research-heading">
     <header className="mb-8">
-      <p className="eyebrow mb-2">Publications</p>
+      <p className="eyebrow mb-2">Papers and repo files</p>
       <h2 id="research-heading" className="font-display text-3xl text-text sm:text-4xl">
         <span className="gradient-text">{RESEARCH.header.title}</span>
       </h2>

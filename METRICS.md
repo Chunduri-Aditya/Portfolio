@@ -121,7 +121,7 @@ date say why they were not rerun.
 | blackbox_lab | offline viewer: one HTML file, about 151 MB (151026298 bytes), 3 of 3 cells | BL18 | `ls -l reports/jlens_viewer/index.html` (git ignored); the 3 of 3 per truth.md | `blackbox_lab` | 2026-12-24 (size reread) |
 | blackbox_lab | SPEC commit `554750b` before capture code commit `85c44a9` | BL5 | `git merge-base --is-ancestor 554750b 85c44a9` | `blackbox_lab` `e4692df` | 2026-12-24 |
 | Easley Dunn | Aug 2026 to Oct 2026 | E15 | offer letter and SEVP dates | n/a | 2026-11-10 |
-| Easley Dunn | YOLO11; 8 to 27 tests; four clips, six approaches; 14.29 not 3.23 degrees; frame 15 | E5, E5b, E5c, E5d, E15 | per truth.md | not named here (E15 Limits) | per truth.md |
+| Easley Dunn | YOLO11; 23 regression test functions (6 in test_tracker.py, 21 to 27, and 17 in three new files); four clips, six approaches; 14.29 degrees where the docs said 3.3 | E5, E5b, E5c, E5d, E15 | per truth.md | not named here (E15 Limits) | per truth.md |
 | Research | IJRASET Vol 11, Issue VIII, Aug 2023, second of four, DOI 10.22214/ijraset.2023.52452 | E10 | DOI and PDF first page | n/a | 2026-11-10 |
 | Yashoda | Nov 2022 to May 2023 | E2c | user statement | n/a | 2026-11-10 |
 | RB Associates | Aug 2021 to Sep 2022, four processes | E13 | user statement | n/a | 2026-11-10 |

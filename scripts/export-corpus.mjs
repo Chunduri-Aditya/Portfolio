@@ -20,7 +20,7 @@ for (const p of PROJECTS.projects) {
   p.architecture.tradeoffs.forEach((t, i) => add(`project/${p.id}/tradeoff/${i}`, "project", p.title, url, `Tradeoff: ${t}`));
   p.decisions.forEach((d, i) => add(`project/${p.id}/decision/${i}`, "project", p.title, url, `Decision: ${d.title}. ${d.why}${d.tradeoff ? ` Tradeoff: ${d.tradeoff}` : ""}`));
   add(`project/${p.id}/metrics`, "project", p.title, url, `Metrics: ${p.metrics.map((m) => `${m.label}: ${m.value}`).join("; ")}`);
-  add(`project/${p.id}/tags`, "project", p.title, url, `Tags: ${p.tags.join(", ")}. Status: ${p.status}.`);
+  add(`project/${p.id}/tags`, "project", p.title, url, `Tags: ${p.tags.join(", ")}.`);
 }
 for (const e of EXPERIENCE.items) {
   const url = `${SITE}#experience`;

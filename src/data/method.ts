@@ -30,7 +30,7 @@ export const HOW_I_WORK = {
       record:
         "Study S1 was preregistered on 2026-10-14: 13 Claude API models, 240 poisoned samples per model. The plan was fixed by file hash that day, before the main runs.",
       limit:
-        "The file now holds six amendments, and one is headed \"recorded after the fact\". The 80 tasks were drafted by a model and reviewed by me.",
+        "The file now holds six amendments, and one is headed \"recorded after the fact\". The 80 tasks were drafted by a model and reviewed by me. By the local git record, the plan was first pushed after the first paid smoke run had started.",
       rows: ["A5"],
       source: { label: "The preregistration", href: `${SHIELD}docs/paper_v2/prereg/S1.md` },
     },
@@ -54,7 +54,7 @@ export const HOW_I_WORK = {
     {
       title: "When a result goes against me, publish that.",
       record:
-        "On 2026-09-14 I found and fixed the defect behind the first withdrawn claim of my preprint: the model had seen a 55 character summary of the tool, not the 494 character poisoned tool description. I published an erratum that withdraws 15 of the paper's claims.",
+        "I found the defect behind the first withdrawn claim of my preprint and fixed it on 2026-09-14: the model had seen a 55 character summary of the tool, not the 494 character poisoned tool description. I published an erratum that withdraws 15 of the paper's claims.",
       limit:
         "The erratum lives in the repository. The PDF on Zenodo is still the first version, and its record has carried an erratum notice since 2026-11-18.",
       rows: ["A26", "A11"],

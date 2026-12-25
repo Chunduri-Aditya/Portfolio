@@ -376,7 +376,7 @@
    },
    {
     "key": "wrap",
-    "label": "Flagged: wrap + taint",
+    "label": "Flagged: wrap, strong flag: taint",
     "x": 0.2345,
     "y": 0.655,
     "side": "left"

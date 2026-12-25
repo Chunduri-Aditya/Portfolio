@@ -165,7 +165,7 @@ describe("moving between case studies", () => {
       "PostToolUse hook",
       "Agent Shield screener",
       "Clean: pass through",
-      "Flagged: wrap + taint",
+      "Flagged: wrap, strong flag: taint",
       "PreToolUse gate",
     ]);
   });

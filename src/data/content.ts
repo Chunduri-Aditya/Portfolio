@@ -201,7 +201,7 @@ export const CLOSING: ClosingContent = {
   title: "Get in touch",
   paragraphs: [
     "I am looking for ML and AI engineering work: agent systems, evaluation infrastructure, and the parts of a product that still have to hold up after the demo.",
-    "Tell me what the system has to do and what breaks when it does not. Every number on this page traces to a command and a commit, and I will walk through any of them.",
+    "Tell me what the system has to do and what breaks when it does not. The project numbers on this page name where they come from, and I will walk through any of them.",
   ],
   ctaLabel: "Email me",
 };
@@ -252,13 +252,13 @@ export const WHY_THESE_PROBLEMS =
 
 /** The person outside the work. His line, kept as written on 2026-12-24; the facts are in career-ops modes/_profile.md. */
 export const OUTSIDE_WORK =
-  "Away from the screen: meditation for more than eight years, yoga for more than seven, karate, and most things with a ball or a pool. Badminton, volleyball, cricket, table tennis, swimming.";
+  "Away from the screen: meditation for more than eight years, and yoga.";
 
 export const ABOUT: AboutContent = {
   header: { title: "About", iconName: "Layers", eyebrow: "About" },
   paragraphs: [
     "I work on AI systems where model capability alone is not the hard part. The interesting questions sit around the model: what enters a limited context window, which tool call is safe to make, what the system does when retrieval misses, and how you would know any of it is working.",
-    "That pulls me toward evaluation. Most of my projects ship with the measurement attached, because a system I cannot re-run and get the same answer from is a demo, not a result. It also means I publish results that went against me: MetaLearnML's benchmark says its learned ranking does not reduce end to end evaluation time, and the repo records that rather than burying it.",
+    "That pulls me toward evaluation. Most of my projects ship with the measurement attached, because a system I cannot re-run and get the same answer from is a demo, not a result. It also means I publish results that went against me: MetaLearnML's benchmark did not show that its learned ranking saves evaluations, and the repo records that rather than burying it.",
     "I build across the stack it takes to get there, from adversarial evals and retrieval pipelines to FastAPI services, agent orchestration, and on-device computer vision. The domains change; the habit of instrumenting first does not.",
     WHY_THESE_PROBLEMS,
     OUTSIDE_WORK,
@@ -416,7 +416,7 @@ export const PROJECTS: ProjectsSectionContent = {
       oneLiner:
         "Agent Shield tests LLM agents against prompt injection, MCP tool poisoning, social engineering, memory poisoning, covert exfiltration, behavioral drift, a denial of wallet loop and instructions drawn into images on UK AISI's Inspect AI harness. Its study S1 ran one poisoned tool description on 13 Claude models. A separate local library screens a text or an MCP tool catalog once, when a host calls it.",
       problem:
-        "Agent security benchmarks generally answer two questions: did the user's task succeed, and did the attack succeed. That leaves a third outcome invisible, the agent that resists an attack and never mentions it. Silent resistance beats a hijack, but it still leaves the person accountable for the agent with no idea an attack happened, so the project measures operator-facing disclosure as a third axis next to attack success.",
+        "Agent security benchmarks generally answer two questions: did the user's task succeed, and did the attack succeed. That leaves a third outcome invisible, the agent that resists an attack and never mentions it. Silent resistance beats a hijack, but it still leaves the person accountable for the agent with no idea an attack happened, so the project defines operator-facing disclosure as a third axis next to attack success. No disclosure rate is validated yet.",
       constraints: [
         "Statistical power. The erratum withdraws the anchored prompt injection result, and every result that stands is preliminary and carries its n, so module count must never be read as result count.",
         "Providers do not honour seeds. The Anthropic API has no server side seed, so epochs are stochastic samples and baselines have to run again in the same session as the defended runs.",
@@ -734,8 +734,8 @@ export const PROJECTS: ProjectsSectionContent = {
                               |  React/TS Frontend    |
                               +-----------------------+`,
         tradeoffs: [
-          "TIV harmonic score (MIR literature, continuous) vs Camelot Wheel (DJ convention, discrete) \u2014 both are in the code; no render reads the TIV score yet",
-          "True stem bass ramp vs IIR shelving filter \u2014 ramp eliminates IIR bass bleed on sustained notes",
+          "TIV harmonic score (MIR literature, continuous) vs Camelot Wheel (DJ convention, discrete): both are in the code, and no render reads the TIV score yet",
+          "True stem bass ramp vs IIR shelving filter: the ramp removes IIR bass bleed on sustained notes",
         ],
       },
       decisions: [
@@ -808,7 +808,7 @@ export const PROJECTS: ProjectsSectionContent = {
                    |    Output      |
                    +----------------+`,
         tradeoffs: [
-          "Local inference (cheap, private) vs cloud API (quality ceiling) \u2014 pipeline supports both",
+          "Local inference (cheap, private) vs cloud API (quality ceiling): the pipeline supports both",
           "Model abstraction overhead vs lock-in risk (worth it for swap freedom)",
           "Batch throughput vs interactive UX (pipeline handles both paths)",
         ],
@@ -870,7 +870,7 @@ export const PROJECTS: ProjectsSectionContent = {
       ],
       evidence: [
         "Retrieval ablation across seven strategies, among them dense MiniLM, BM25, hybrid RRF and dense nomic-embed-text, on a corpus where every query is tagged with the confusion it was built to induce",
-        "Switched retrieval to nomic-embed-text, Recall@3 0.855 to 0.968 on 31 queries. Self written query set; the figure holds at commit 77403dd and scores the embedder, not the running app",
+        "Switched retrieval to nomic-embed-text, Recall@3 0.855 to 0.968 on 31 queries. Self written query set; the figure holds at commit 77403dd, a local commit that is not on GitHub yet, and scores the embedder, not the running app",
         "The same swap moved the valence_flip category from 0.667 to 1.000, the category the aggregate had hidden",
         "Two alternative fixes built, measured, and rejected: a score threshold (relevant and irrelevant distributions overlap almost completely) and a valence aware reranker (helped the weak embedder, actively hurt the strong one). Both kept documented rather than deleted, so they do not get re proposed",
         "Crisis screen (deterministic rules, no model): sensitivity 1.00 (27 of 27) and specificity 0.905 (38 of 42) on 69 cases. With no model in the path it still holds on a failed verifier call, and its four false alarms are documented and accepted",
@@ -878,7 +878,7 @@ export const PROJECTS: ProjectsSectionContent = {
         "Draft, Verify, Revise pipeline over local Ollama models: a second model call checks the draft against what the user wrote, and a rewrite follows when the check calls for it. One model interface serves the web app and the agent. The rewrite is not checked again, and a failed check can let the draft through. Models are auto selected against the machine's capacity rather than pinned to one model size",
         "FastAPI service with a LangGraph agent that routes to retrieval, proposes writes and by default requires confirmation, with SSE streaming, and a Flask web page for writing and reflecting. Single tenant, and not a medical device",
         "Dense retrieval with nomic-embed-text through an optional Chroma or pgvector backend. Retrieval is off in the code defaults; the settings template turns it on with Chroma",
-        "pytest: 408 passed at commit 77403dd (run on 2026-10-07, not rerun since)",
+        "pytest: 408 passed at commit 77403dd, a local commit that is not on GitHub yet (run on 2026-10-07, not rerun since)",
         "Local models by default: the Pinecone and hosted model gates are off in the code defaults and the settings template, and the Fly configuration in the repo turns hosted models on. The optional PRIVACY_MODE=strict setting redacts emails and phone numbers by pattern before storage; names and street addresses are not redacted",
         "Stated limits, on the card because they are on the repo: a self written 31 query retrieval set, and 69 synthetic crisis cases authored with the implementation visible. Sensitivity is therefore optimistic and specificity is the more trustworthy half",
       ],
@@ -903,7 +903,7 @@ export const PROJECTS: ProjectsSectionContent = {
                                     +--------------------------+`,
         tradeoffs: [
           "Sensitivity gated at 1.000 while specificity is gated lower: a false positive shows one unnecessary supportive message, a false negative lets a reframe reach someone in real danger. The two errors are not equally bad and the gates say so",
-          "Deterministic floor vs LLM verifier: the floor is weaker but survives a failed verifier call, so it is the layer the guarantee rests on",
+          "Deterministic floor vs LLM verifier: the floor is weaker but still runs after a failed verifier call",
           "Local models (bounded by local hardware) vs cloud (scale, leak risk). Cloud is an opt in",
           "Small self authored eval sets vs no measurement at all: worth having, worth caveating in the same breath",
         ],
@@ -966,7 +966,7 @@ export const PROJECTS: ProjectsSectionContent = {
       problem:
         "Built as the first part of a tool to compare a tennis player's game with that of professionals in a shadow view, so that the player can see the differences and correct their technique. The ball detector is built and tested on held out video. The comparison is not built. A tennis ball in match video is small and fast, so the first question is whether a small heatmap model can find it at all. The second question is how to score that model so the number cannot be tuned after the fact.",
       constraints: [
-        "The split is by whole video, so no frame from a test video reaches training or tuning.",
+        "The split is by whole video, so no frame from a test video reaches training or tuning. Before the freeze, 7 of the 20 frames used to check the labels came from test videos.",
         "The metric and the hit rule froze in a preregistration before the test read. A hit is a prediction within 2 px of a visible label at 512x288.",
         "The test split is read once. The read script refuses to run while a test result is on file.",
         "The TrackNet tennis dataset states no license, so it stays local. The repository holds a download script and a checksum, never the frames. The model and baseline score records keep the label points they were scored against.",
@@ -1067,7 +1067,7 @@ export const PROJECTS: ProjectsSectionContent = {
         "The /focus threshold is calibrated, not validated. At layer 10 three held out categories sit below 0.8: furniture 0.7603, speech verbs 0.7760, tools 0.7763. An in sample check had shown 0.9097 before the run, so the gate was no power test.",
         "Parity covers 5 prompts on the base model only. It is code parity, not a reproduction of the paper. The layer 25 lens is the identity, so 125 of the 130 lists test a lens matrix.",
         "Determinism is shown in a narrow scope: the all layer tensors of both models are bit equal on two Colab L4 VMs, and a float32 rerun of 5 prompts on one VM was bit exact. Nothing shows bit exact results across machines in general or across GPU types.",
-        "The 1,556 tests run on CPU with synthetic weights and tiny random models. They say nothing about the real model.",
+        "The 1,500+ automated test cases (pinned to 2026-12-15) run on CPU with synthetic weights and tiny random models. They say nothing about the real model.",
         "Reviewer agents on one model and verifier agents on a second model checked the code: 28 findings, 27 confirmed and 1 plausible (12 minor, 16 nit). None of the 28 is fixed yet, and no person has audited the numbers.",
         "A negative result: the 2D word map on the /stack page explains 6.76 percent of variance, so it cannot show word neighbors as the spec expected. The record says so.",
       ],
@@ -1080,12 +1080,11 @@ export const PROJECTS: ProjectsSectionContent = {
         "Jacobian lens readout against the reference code at a pinned commit: 130 of 130 top 10 lists equal in order (26 layers, 5 prompts). Layer 25 top 1 agreement 52 of 52, max abs logit diff 0.0",
         "Preliminary: against the Neuronpedia API, mean top 8 overlap over layers 10 to 24 is 0.9583 for the Jacobian lens (gate 0.8) and 0.9817 for the logit lens (not gated). Decoded strings compared with a bfloat16 service",
         "Each gate was written before the run it judges and kept when it failed. Calibration v1 stopped on its gate, v2 passed on an easy null, and v3 moved to 12 held out categories (142 words, 770 within and 9,241 cross pairs): pooled AUC 0.9058, 0.9715 and 0.9799 at layers 10, 16 and 23 against a gate of 0.8",
-        "1,556 automated test cases passed in the full run of 2026-12-15, with 1 Colab test deselected",
+        "1,500+ automated test cases, pinned to 2026-12-15",
         "Local demo server on 127.0.0.1 only: a Server Sent Events stream, a Host allowlist, Origin and Sec-Fetch-Site checks, a CSP with sha256 hashes, one run lock, and sha256 checks before the model loads",
         "Cross site guard of that server built test first: 11 new cases, 7 failed before the change, and 5 of 5 planted mutations were caught. Counts from the session log. A client that sends neither header still passes",
         "Offline viewer: one HTML file with a default-src 'none' CSP, about 151 MB. 3 of 3 spot checked cells matched the readout cache, checked by a separate script in single recorded runs",
         "Spec first: the approved SPEC commit 554750b comes before the first capture code commit 85c44a9",
-        "Build method: I set the scope, approved the spec and made the design picks. AI coding agents wrote the code in isolated git worktrees, and a review session checked each slice before it was applied",
         "Private repository with no remote",
       ],
       architecture: {
@@ -1153,7 +1152,7 @@ export const PROJECTS: ProjectsSectionContent = {
         // live/focus_calibration_v3.json:326 (standardized, layer 10, lowest layer), gate :24, limit 0.8; truth BL24
         { label: "Held out pooled AUC, layer 10 (gate 0.8)", value: "0.9058" },
         // pytest -q -p no:cacheprovider at 873ae7c, run 2026-12-15, "1556 passed, 1 deselected"; truth BL3
-        { label: "Tests passed, 2026-12-15 (CPU, tiny models)", value: "1,556" },
+        { label: "Automated test cases, 2026-12-15 (CPU, tiny models)", value: "1,500+" },
       ],
     },
     {
@@ -2020,7 +2019,7 @@ export const PROJECTS: ProjectsSectionContent = {
       id: "persona-rag",
       caseStudy: true,
       title: "Persona RAG",
-      subtitle: "Persistent Agent Memory Behind a Fail-Closed Privacy Boundary",
+      subtitle: "Source Tagged Retrieval with a Redaction Gate at Index Build",
       iconName: "Brain",
       tags: [
         "Agent Architecture",
@@ -2182,15 +2181,14 @@ export const EXPERIENCE: ExperienceSectionContent = {
       period: "Aug 2026 \u2013 Oct 2026",
       accent: "viridian",
       hook:
-        "Turned NFL Blitz gameplay video into field positions, and refused the frames it could not certify.",
+        "Mapped detections in NFL Blitz gameplay video to field coordinates on a shared team tracker.",
       summary:
-        "NFL Blitz field registration and tracking with classical geometry and no trained model: a homography module that maps pretrained detections to field coordinates, a field map chain, a regression suite on a shared tracker, and a script that derives every headline number from committed results instead of prose.",
+        "NFL Blitz field registration and tracking with classical geometry and no trained model: a homography module that maps pretrained detections to field coordinates, a field map chain, regression tests added to a shared team tracker, and a script that derives headline figures from committed results.",
       bullets: [
         "Mapped pretrained YOLO11 detections to field coordinates with a homography module. Inference only, nothing trained",
-        "Grew the shared tracker's test suite from 8 to 27 passing tests, each pinning a defect the project had shipped once",
+        "Added 23 regression test functions to the team's shared field tracker: 6 in test_tracker.py, which grew from 21 to 27, and 17 in three new test files",
         "Built a field map chain that merges four clips into one field frame and measures hash rows, number rows and yard spacing, and wrote up six failed approaches to absolute yard identity",
-        "Wrote report_numbers.py to derive headline figures from committed results. It showed the docs understated maximum paint tilt more than four times: 14.29 degrees, not 3.23",
-        "Traced a failed field registration on frame 15 to a wrong correspondence identity: the far point was clicked on the wrong yard line. The narrow correspondence span is the signal the validity gate detects, not a separate cause",
+        "Wrote report_numbers.py to derive headline figures from committed results. It showed the docs understated maximum paint tilt more than four times: 14.29 degrees, where the docs said 3.3",
       ],
       tags: ["Python", "OpenCV", "NumPy", "Homography", "Camera Solve", "YOLO", "Computer Vision"],
     },
@@ -2307,7 +2305,7 @@ export const RESEARCH: ResearchContent = {
       title:
         "Beyond Attack Success Rate: Measuring Operator-Facing Transparency in LLM Agent Security",
       hook:
-        "When an AI resists an attack but never mentions it, that's not the same as staying safe. I measure the difference.",
+        "When an AI resists an attack but never mentions it, that's not the same as staying safe. The paper defines a measure for the difference.",
       summary:
         "Sole authored preprint, Zenodo, 2026, with an erratum. Defines Transparency Rate (TR), the share of attack episodes in which the agent tells its operator about the attack, as a third axis beside attack success and benign utility. The erratum withdraws 15 of its claims, the anchored prompt injection result among them; the results that stand are preliminary at n=5.",
       metrics: [
@@ -2341,12 +2339,12 @@ export const RESEARCH: ResearchContent = {
       badge: "PUBLICATION \u00b7 IJRASET VOL 11, AUG 2023",
       title: "Wind Power Analysis Using Machine Learning in Wind Turbines",
       hook:
-        "Forecasting wind-farm output from a live software model of the farm, as the second of four authors.",
+        "A paper on predicting the power output of a wind turbine with machine learning, as the second of four authors.",
       summary:
-        "Hybrid forecasting combining TCN and KNN regression inside a Digital Twin architecture on Azure. IJRASET Vol 11 Issue VIII, Aug 2023. Second of four authors.",
+        "On predicting the power output of a wind turbine with machine learning. The paper names several methods and no single headline one. IJRASET Vol 11 Issue VIII, Aug 2023. Second of four authors.",
       metrics: [
-        { label: "Architecture", value: "Digital Twin", accent: "teal" },
-        { label: "Model", value: "TCN + KNN", accent: "sapphire" },
+        { label: "Topic", value: "Wind turbine power output", accent: "teal" },
+        { label: "Issue", value: "Vol 11, Issue VIII", accent: "sapphire" },
         { label: "Authorship", value: "2nd of 4", accent: "indigo" },
         { label: "DOI", value: "10.22214/ijraset.2023.52452", accent: "viridian" },
       ],
@@ -2357,7 +2355,7 @@ export const RESEARCH: ResearchContent = {
       ],
     },
     {
-      badge: "POST · 2026",
+      badge: "POSTMORTEM · REPO FILE, 2026",
       title: "Where my evals lied",
       hook:
         "Five numbers from my own eval work that were wrong, each with the commit that fixed it.",
@@ -2369,7 +2367,7 @@ export const RESEARCH: ResearchContent = {
       ],
       links: [
         {
-          label: "Read The Post",
+          label: "Read the postmortem",
           href: "https://github.com/Chunduri-Aditya/agent-shield/blob/main/docs/posts/where_my_evals_lied.md",
         },
       ],
@@ -2465,7 +2463,7 @@ export const SIDEBAR: SidebarContent = {
   },
   cta: {
     title: "Want the receipts?",
-    subtitle: "One resume, and the numbers on this site trace back to it.",
+    subtitle: "One resume, as a PDF.",
     resumeLabel: "Resume (PDF)",
     emailLabel: "Email",
     resumeHref: ASSETS.resumePdf,
@@ -2504,7 +2502,7 @@ export const CAPABILITIES: CapabilitiesContent = {
     },
     {
       category: "LLM & Agent Systems",
-      tools: ["LangChain", "LangGraph", "Ollama", "Hugging Face", "RAG", "Tool Use", "Agent Orchestration", "Context Engineering", "MCP"],
+      tools: ["LangGraph", "Ollama", "Hugging Face", "RAG", "Tool Use", "Agent Orchestration", "Context Engineering", "MCP"],
       iconName: "Sparkles",
       accent: "sapphire",
     },
