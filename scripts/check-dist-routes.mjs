@@ -79,10 +79,14 @@ for (const id of CASE_STUDY_IDS) {
 for (const [from] of renamed) {
   check(!sitemap.includes(`work/${from}/`), `sitemap.xml omits the redirect stub work/${from}/`);
 }
+// (e) the plain text version of the site has its own page, and the sitemap lists it.
+const plain = join(DIST, "plain", "index.html");
+check(existsSync(plain) && read(plain).includes('id="root"'), "dist/plain/index.html is an app page");
+check(sitemap.includes(`<loc>${SITE}plain/</loc>`), "sitemap.xml lists plain/");
 const locCount = (sitemap.match(/<loc>/g) ?? []).length;
 check(
-  locCount === CASE_STUDY_IDS.length + 1,
-  `sitemap.xml has ${CASE_STUDY_IDS.length + 1} URLs (home plus one per page), found ${locCount}`,
+  locCount === CASE_STUDY_IDS.length + 2,
+  `sitemap.xml has ${CASE_STUDY_IDS.length + 2} URLs (home, plain and one per page), found ${locCount}`,
 );
 
 console.log(`dist routes: ${CASE_STUDY_IDS.length} pages, ${renamed.length} redirect stubs, ${failures.length} failures`);

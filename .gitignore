@@ -42,3 +42,6 @@ vite.config.ts.timestamp-*
 .hud-shots/
 
 .fable/
+
+# Blender working files: scenes and raw frames (scripts in blender/ are tracked)
+blender/out/

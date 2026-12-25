@@ -47,3 +47,9 @@ if (!globalThis.matchMedia) {
       dispatchEvent: () => false,
     }) as unknown as MediaQueryList;
 }
+
+/**
+ * jsdom has no WebGL, and its getContext only logs "not implemented". Answer
+ * null instead, which is what a real browser without WebGL does.
+ */
+HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext;

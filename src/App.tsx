@@ -3,6 +3,8 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import Portfolio from "./components/Portfolio";
 import CaseStudy from "./pages/CaseStudy";
+import WorldPage from "./world/WorldPage";
+import { hasWebGL2 } from "./world/support";
 import { useRouteTransition } from "./lib/useRouteTransition";
 
 /**
@@ -13,14 +15,26 @@ import { useRouteTransition } from "./lib/useRouteTransition";
 const basename = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 /**
- * Lives inside BrowserRouter because the hook reads router context.
+ * The home page is the world. A browser that cannot draw it gets the plain
+ * site instead, at its own address, so the URL says which one is on screen.
  */
-const RoutedApp: React.FC = () => {
+const Home: React.FC = () => (hasWebGL2() ? <WorldPage /> : <Navigate to="/plain" replace />);
+
+/**
+ * Lives inside a router because the hook reads router context. Exported so
+ * tests can mount the real routes in a MemoryRouter.
+ *
+ * `/plain` is the site as it was before the world: every section as text on
+ * one scrolling page. It stays whole, as the version for reading, for search
+ * engines, and for any browser without WebGL2.
+ */
+export const AppRoutes: React.FC = () => {
   useRouteTransition();
 
   return (
     <Routes>
-      <Route path="/" element={<Portfolio />} />
+      <Route path="/" element={<Home />} />
+      <Route path="/plain" element={<Portfolio />} />
       <Route path="/work/:projectId" element={<CaseStudy />} />
       {/*
         Anything else, including an unknown project id that CaseStudy itself
@@ -33,7 +47,7 @@ const RoutedApp: React.FC = () => {
 
 const App: React.FC = () => (
   <BrowserRouter basename={basename}>
-    <RoutedApp />
+    <AppRoutes />
   </BrowserRouter>
 );
 

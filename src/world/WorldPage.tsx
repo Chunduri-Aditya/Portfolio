@@ -1,0 +1,692 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useReducedMotion } from "framer-motion";
+import { CONTACT, HERO, PROJECTS, type Project, type ProjectStatus } from "../data/content";
+import { hasCaseStudy } from "../lib/caseStudies";
+import { Icon } from "../lib/iconMap";
+import { readSeen, writeSeen } from "./seen";
+import { WORLD, districtOf, type Vec3 } from "./worldData";
+import type { WorldHandle } from "./worldScene";
+
+const WORLD_URL = `${import.meta.env.BASE_URL}world/world.glb`;
+
+const STATUS: Record<ProjectStatus, string> = {
+  SHIPPED: "text-accent-viridian",
+  PREPRINT: "text-accent-teal",
+  COURSEWORK: "text-text-faint",
+  PROTOTYPE: "text-text-dim",
+};
+
+const PROJECT_BY_ID = new Map(PROJECTS.projects.map((p) => [p.id, p]));
+
+/** The tour visits every project once, district by district, in the order of the list. */
+const TOUR = WORLD.districts.flatMap((d) => d.stations.map((s) => s.id));
+
+/**
+ * What each district is about, for a reader who is not an engineer. The names
+ * of the districts are an engineer's words; these lines are not.
+ */
+const DISTRICT_IN_PLAIN_WORDS: Record<string, string> = {
+  "proving-ground": "Testing AI systems on purpose, to find where they fail before anyone depends on them.",
+  gatehouse: "Guard rails for AI that can take actions: what it may touch, and what stops it.",
+  "control-room": "Several AI helpers working on one job, with a person approving what matters.",
+  archive: "Getting an AI to find the right note or past entry, and checking that it really did.",
+  studio: "Software that watches video or listens to music and makes sense of it.",
+};
+
+/** Keys that drive the rover, as steps right and up on the screen. */
+const DRIVE_KEYS: Record<string, [number, number]> = {
+  ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
+  w: [0, 1], s: [0, -1], a: [-1, 0], d: [1, 0],
+};
+
+/** One press of a turn button or key: an eighth of a full turn. */
+const TURN_STEP = Math.PI / 4;
+const ZOOM_STEP = 0.75;
+
+const CONTROL =
+  "flex h-9 w-9 items-center justify-center rounded-full text-base font-semibold text-text-dim hover:bg-white/[0.08] hover:text-text";
+
+/** Solid, so nothing drawn in the world ever sits behind text. */
+const PANEL = "rounded-3xl border border-white/[0.12] bg-ink-2 shadow-lift";
+
+/**
+ * The home page: the portfolio as a place.
+ *
+ * Five districts, one per field of work, and one station per project. The
+ * picture is made in Blender (blender/world.py) and drawn by worldScene.ts.
+ *
+ * Two rules shape this page, both learned from a hero backdrop that failed:
+ *
+ * 1. Nothing drawn sits behind text. Name, role and the one button live in a
+ *    solid panel, so a visitor in a hurry reads who this is in the first
+ *    second, before the world has even loaded.
+ * 2. Nothing moves on its own. The world turns when the visitor drags it,
+ *    zooms when they scroll, and the camera goes somewhere only when they
+ *    press a district or a project, in the picture or in the list. Every one
+ *    of those also has a button or a key, so no pointer is needed.
+ *
+ * It plays like a small walk-around game. The visitor drives a rover with the
+ * arrow keys or W A S D, pulls up beside a building and opens it, and the
+ * count of buildings seen fills up to all of them, which ends in the one ask
+ * this site has: write to me, or read the resume. Nobody has to play: a click
+ * on a building or on the list sends the rover there and opens the building at
+ * once, so the facts are never behind the game.
+ *
+ * The list on the right is the same world as text: every district and every
+ * project is a real button, so the keyboard and a screen reader reach
+ * everything the pointer can. The canvas itself is hidden from them.
+ *
+ * Every name, status and sentence here comes from src/data/content.ts. The
+ * picture carries no text of its own.
+ */
+const WorldPage: React.FC = () => {
+  const reduce = useReducedMotion();
+  const navigate = useNavigate();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  const world = useRef<WorldHandle | null>(null);
+  const labels = useRef(new Map<string, HTMLElement>());
+  const tipRef = useRef<HTMLDivElement>(null);
+  const hoveredRef = useRef<string | null>(null);
+  const panelOpen = useRef(false);
+
+  const [ready, setReady] = useState(false);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [district, setDistrict] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<string | null>(null);
+  /** The building the rover is beside, when the visitor drove there. */
+  const [near, setNear] = useState<string | null>(null);
+  const [seen, setSeen] = useState<Set<string>>(() => readSeen(TOUR));
+  /** The ask is shown once, when the last building is opened in this visit. */
+  const [askOpen, setAskOpen] = useState(false);
+  const held = useRef(new Set<string>());
+
+  const chooseDistrict = useCallback((key: string) => {
+    panelOpen.current = true;
+    setChosen(null);
+    setDistrict(key);
+    world.current?.setHighlight(null);
+    world.current?.showDistrict(key);
+  }, []);
+
+  const chooseProject = useCallback((id: string) => {
+    panelOpen.current = true;
+    // Opening a building is what counts as having seen it.
+    setSeen((before) => {
+      if (before.has(id)) return before;
+      const after = new Set(before).add(id);
+      writeSeen(after);
+      if (after.size === TOUR.length) setAskOpen(true);
+      return after;
+    });
+    setChosen(id);
+    setDistrict(districtOf(id)?.key ?? null);
+    world.current?.setHighlight(id);
+    world.current?.showStation(id);
+  }, []);
+
+  const showAll = useCallback(() => {
+    panelOpen.current = false;
+    setChosen(null);
+    setDistrict(null);
+    world.current?.setHighlight(null);
+    world.current?.showAll();
+  }, []);
+
+  const startOver = useCallback(() => {
+    const none = new Set<string>();
+    writeSeen(none);
+    setSeen(none);
+    setAskOpen(false);
+  }, []);
+
+  // The scene marks seen buildings on the ground.
+  useEffect(() => {
+    if (ready) world.current?.setSeen([...seen]);
+  }, [seen, ready]);
+
+  /** One stop along the tour, forward or back, wrapping at both ends. */
+  const step = useCallback(
+    (by: number) => {
+      const at = chosen ? TOUR.indexOf(chosen) : by > 0 ? -1 : 0;
+      chooseProject(TOUR[(at + by + TOUR.length) % TOUR.length]);
+    },
+    [chosen, chooseProject],
+  );
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const main = mainRef.current;
+    if (!canvas || !main) return;
+    let cancelled = false;
+
+    // The panels cover the left and right on a wide screen, the top and bottom
+    // on a narrow one. The scene frames the world in what is left. The left
+    // side is only fully taken once a project's panel is open under the
+    // identity panel; before that the world may use the space below it.
+    const insets = () => {
+      const wide = main.clientWidth >= 1024;
+      if (!wide) return { top: 236, right: 12, bottom: main.clientHeight * 0.4, left: 12 };
+      return { top: panelOpen.current ? 32 : 110, right: 344, bottom: 64, left: panelOpen.current ? 460 : 300 };
+    };
+
+    const place = (toScreen: (p: Vec3) => { x: number; y: number }) => {
+      // A district's name sits just outside the corner of its plate that
+      // points away from the middle of the world, whichever corner that is
+      // after a turn. There it lies over empty ground, never over a neighbour,
+      // where it would read as the neighbour's name. The middle district has
+      // no outer corner, so its name floats over its own landmark.
+      const middle = toScreen([0, 0, 0]);
+      for (const d of WORLD.districts) {
+        const el = labels.current.get(d.key);
+        if (!el) continue;
+        if (d.at[0] === 0 && d.at[2] === 0) {
+          const top = toScreen([0, 5.4, 0]);
+          el.style.transform = `translate(${Math.round(top.x)}px, ${Math.round(top.y)}px) translate(-50%, -100%)`;
+          continue;
+        }
+        const h = d.size / 2;
+        let outer = middle;
+        let farthest = -1;
+        for (const [sx, sz] of [[-h, -h], [h, -h], [h, h], [-h, h]]) {
+          const corner = toScreen([d.at[0] + sx, 0, d.at[2] + sz]);
+          const distance = Math.hypot(corner.x - middle.x, corner.y - middle.y);
+          if (distance > farthest) {
+            farthest = distance;
+            outer = corner;
+          }
+        }
+        const push = 20 / Math.max(farthest, 1);
+        // Kept clear of the list on the right, so a name is never cut off under it.
+        const half = el.offsetWidth / 2 + 8;
+        const rightEdge = main.clientWidth - (main.clientWidth >= 1024 ? 344 : 0);
+        const x = Math.min(Math.max(outer.x + (outer.x - middle.x) * push, half), rightEdge - half);
+        const y = outer.y + (outer.y - middle.y) * push;
+        el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -50%)`;
+      }
+      const tip = tipRef.current;
+      const station = hoveredRef.current
+        ? WORLD.districts.flatMap((d) => d.stations).find((s) => s.id === hoveredRef.current)
+        : undefined;
+      if (tip && station) {
+        const { x, y } = toScreen([station.at[0], station.top + 0.4, station.at[2]]);
+        tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
+      }
+    };
+
+    void import("./worldScene")
+      .then(({ startWorld }) =>
+        startWorld(
+          canvas,
+          WORLD,
+          {
+            onHover: (id) => {
+              hoveredRef.current = id;
+              setHovered(id);
+            },
+            onPickStation: chooseProject,
+            onPickDistrict: chooseDistrict,
+            onNear: setNear,
+            onView: place,
+          },
+          { url: WORLD_URL, reduceMotion: Boolean(reduce), insets },
+        ),
+      )
+      .then((handle) => {
+        if (cancelled) {
+          handle.stop();
+          return;
+        }
+        world.current = handle;
+        setReady(true);
+      })
+      // The world could not be drawn. The plain site says everything it would have.
+      .catch(() => {
+        if (!cancelled) navigate("/plain", { replace: true });
+      });
+
+    return () => {
+      cancelled = true;
+      world.current?.stop();
+      world.current = null;
+    };
+  }, [reduce, navigate, chooseProject, chooseDistrict]);
+
+  useEffect(() => {
+    const driveKey = (event: KeyboardEvent) => (event.key.length === 1 ? event.key.toLowerCase() : event.key);
+    /** Tell the scene which way the held keys point: right and up on the screen. */
+    const steer = () => {
+      let x = 0;
+      let y = 0;
+      for (const key of held.current) {
+        x += DRIVE_KEYS[key][0];
+        y += DRIVE_KEYS[key][1];
+      }
+      world.current?.drive(Math.sign(x), Math.sign(y));
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const key = driveKey(event);
+      if (key in DRIVE_KEYS) {
+        held.current.add(key);
+        steer();
+        event.preventDefault();
+        return;
+      }
+      // Enter and Space belong to whatever button has the focus. Only when
+      // none has do they open the building the rover is beside.
+      const onControl = event.target instanceof HTMLElement && event.target.closest("button, a, input, textarea");
+      switch (event.key) {
+        case "Escape": showAll(); break;
+        case "Enter": case " ":
+          if (onControl || !near) return;
+          chooseProject(near);
+          break;
+        case "q": case "Q": world.current?.turn(-TURN_STEP); break;
+        case "e": case "E": world.current?.turn(TURN_STEP); break;
+        case "+": case "=": world.current?.zoom(ZOOM_STEP); break;
+        case "-": case "_": world.current?.zoom(1 / ZOOM_STEP); break;
+        case "m": case "M": showAll(); break;
+        case "n": case "N": step(1); break;
+        case "p": case "P": step(-1); break;
+        default: return;
+      }
+      event.preventDefault();
+    };
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (held.current.delete(driveKey(event))) steer();
+    };
+    // A key held while the window loses focus never sends its key up.
+    const release = () => {
+      if (held.current.size === 0) return;
+      held.current.clear();
+      steer();
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", release);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", release);
+    };
+  }, [showAll, step, near, chooseProject]);
+
+  const chosenProject = chosen ? PROJECT_BY_ID.get(chosen) : undefined;
+  const hoveredProject = hovered ? PROJECT_BY_ID.get(hovered) : undefined;
+  const nearProject = near && near !== chosen ? PROJECT_BY_ID.get(near) : undefined;
+  const districtInView = district ? WORLD.districts.find((d) => d.key === district) : undefined;
+
+  const groups = useMemo(
+    () =>
+      WORLD.districts.map((d) => ({
+        district: d,
+        projects: d.stations.map((s) => PROJECT_BY_ID.get(s.id)).filter((p): p is Project => Boolean(p)),
+      })),
+    [],
+  );
+
+  return (
+    <main ref={mainRef} className="relative h-[100dvh] w-full overflow-hidden bg-ink font-sans text-text antialiased">
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className={`absolute inset-0 h-full w-full touch-none transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-0"}`}
+      />
+
+      {/* Names in the picture. Decoration for the eye: the list holds the real ones. */}
+      <div aria-hidden="true" className={`pointer-events-none absolute inset-0 ${ready ? "" : "invisible"}`}>
+        {WORLD.districts.map((d) => (
+          <div
+            key={d.key}
+            ref={(el) => {
+              if (el) labels.current.set(d.key, el);
+              else labels.current.delete(d.key);
+            }}
+            className="absolute left-0 top-0 hidden whitespace-nowrap rounded-full border border-white/[0.14] bg-ink-2 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-dim sm:block"
+          >
+            <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full align-middle" style={{ background: d.accent }} />
+            {d.title}
+          </div>
+        ))}
+        <div
+          ref={tipRef}
+          className={`absolute left-0 top-0 rounded-2xl border border-white/[0.16] bg-ink-2 px-3 py-2 shadow-soft ${hoveredProject ? "" : "invisible"}`}
+        >
+          {hoveredProject && (
+            <>
+              <p className="whitespace-nowrap text-sm font-semibold text-text">{hoveredProject.title}</p>
+              <p className={`font-mono text-[10px] uppercase tracking-[0.14em] ${STATUS[hoveredProject.status]}`}>
+                {hoveredProject.status}
+              </p>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Who this is. Real text, readable before the world loads. */}
+      <header className={`absolute left-3 right-3 top-3 z-10 p-5 lg:left-8 lg:right-auto lg:top-8 lg:w-[26rem] lg:p-7 ${PANEL}`}>
+        <div className="mb-3 flex flex-wrap items-center gap-3">
+          {/* Focus lands here after a route change so a screen reader starts at the
+              name. That focus is not a Tab press, so it shows no ring; the inline
+              style is needed because the global :focus-visible rule outranks a
+              utility class. */}
+          <h1
+            data-route-heading
+            tabIndex={-1}
+            style={{ outline: "none" }}
+            className="font-display text-sm uppercase tracking-[0.2em] text-text-dim"
+          >
+            {HERO.name}
+          </h1>
+          <span className="flex items-center gap-1.5 text-xs font-medium text-accent-viridian">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent-viridian" />
+            {HERO.availability}
+          </span>
+        </div>
+        <p className="font-display text-3xl leading-[1.05] text-text lg:text-[2.6rem]">{HERO.roleLabel}</p>
+        <p className="mt-3 text-sm leading-relaxed text-text-dim lg:mt-4 lg:text-base">{HERO.headline}</p>
+        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 lg:mt-7">
+          <button
+            type="button"
+            onClick={() => chooseProject(TOUR[0])}
+            className="group flex items-center gap-2.5 rounded-full bg-accent-sapphire-deep px-5 py-2.5 text-sm font-bold text-white transition-transform hover:scale-[1.03] active:scale-[0.98]"
+          >
+            Take the tour
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20">
+              <Icon name="ArrowUpRight" size={13} />
+            </span>
+          </button>
+          <a
+            href={HERO.ctas.resume.href}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="View resume (PDF)"
+            className="flex items-center gap-2 text-sm font-semibold text-text-dim underline decoration-white/25 underline-offset-4 hover:text-text"
+          >
+            <Icon name={HERO.ctas.resume.iconName} size={15} />
+            {HERO.ctas.resume.label}
+          </a>
+          <Link
+            to="/plain"
+            className="text-sm font-semibold text-text-dim underline decoration-white/25 underline-offset-4 hover:text-text"
+          >
+            Read it as one page
+          </Link>
+        </div>
+      </header>
+
+      {/* The chosen project. */}
+      {chosenProject && (
+        <aside
+          aria-label={chosenProject.title}
+          className={`absolute bottom-3 left-3 right-3 z-20 max-h-[46dvh] overflow-y-auto p-5 lg:bottom-8 lg:left-8 lg:right-auto lg:w-[26rem] lg:p-6 ${PANEL}`}
+        >
+          {/* The tour sits at the top, so its arrows stay put from one project to the next. */}
+          <div className="mb-3 flex items-center justify-between gap-3 border-b border-white/[0.1] pb-3">
+            <p className="eyebrow" style={{ color: districtOf(chosenProject.id)?.accent }}>
+              {districtOf(chosenProject.id)?.title}
+            </p>
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={() => step(-1)} aria-label="Previous project" className={CONTROL}>
+                <span aria-hidden="true">←</span>
+              </button>
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-text-dim">
+                {TOUR.indexOf(chosenProject.id) + 1} of {TOUR.length}
+              </p>
+              <button type="button" onClick={() => step(1)} aria-label="Next project" className={CONTROL}>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+          <h2 className="font-display text-2xl leading-tight text-text">{chosenProject.title}</h2>
+          <p className="mt-1 text-sm text-text-dim">{chosenProject.subtitle}</p>
+          <p className={`mt-2 font-mono text-[11px] uppercase tracking-[0.14em] ${STATUS[chosenProject.status]}`}>
+            {chosenProject.status}
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-text">{chosenProject.hook}</p>
+          <ul className="mt-3 flex flex-wrap gap-1.5">
+            {chosenProject.tags.slice(0, 5).map((tag) => (
+              <li key={tag} className="rounded-full border border-white/[0.12] px-2.5 py-0.5 text-[11px] text-text-dim">
+                {tag}
+              </li>
+            ))}
+          </ul>
+          {/* The card's own result tiles, so the panel carries evidence and not only a description. */}
+          {chosenProject.metrics.length > 0 && (
+            <dl className="mt-4 grid gap-2">
+              {chosenProject.metrics.slice(0, 3).map((m) => (
+                <div key={m.label} className="rounded-xl border border-white/[0.1] px-3 py-2">
+                  <dt className="text-[11px] text-text-dim">{m.label}</dt>
+                  <dd className="font-mono text-sm text-text">{m.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+            {hasCaseStudy(chosenProject) ? (
+              <Link
+                to={`/work/${chosenProject.id}`}
+                className="rounded-full bg-accent-sapphire-deep px-5 py-2.5 text-sm font-bold text-white"
+              >
+                Read the case study
+              </Link>
+            ) : (
+              <Link
+                to="/plain#projects"
+                className="text-sm font-semibold text-text-dim underline decoration-white/25 underline-offset-4 hover:text-text"
+              >
+                Find it on the one page version
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={showAll}
+              className="text-sm font-semibold text-text-dim underline decoration-white/25 underline-offset-4 hover:text-text"
+            >
+              Back to the whole world
+            </button>
+          </div>
+        </aside>
+      )}
+
+      {/* A district on its own: what it is about in plain words, and what is in it. */}
+      {districtInView && !chosenProject && (
+        <aside
+          aria-label={districtInView.title}
+          className={`absolute bottom-3 left-3 right-3 z-20 max-h-[46dvh] overflow-y-auto p-5 lg:bottom-8 lg:left-8 lg:right-auto lg:w-[26rem] lg:p-6 ${PANEL}`}
+        >
+          <p className="eyebrow mb-2" style={{ color: districtInView.accent }}>
+            District
+          </p>
+          <h2 className="font-display text-2xl leading-tight text-text">{districtInView.title}</h2>
+          <p className="mt-2 text-sm leading-relaxed text-text">{DISTRICT_IN_PLAIN_WORDS[districtInView.key]}</p>
+          <ul className="mt-4 flex flex-col gap-1">
+            {districtInView.stations.map((s) => {
+              const p = PROJECT_BY_ID.get(s.id);
+              return p ? (
+                <li key={p.id}>
+                  <button
+                    type="button"
+                    onClick={() => chooseProject(p.id)}
+                    className="w-full rounded-xl border border-white/[0.1] px-3 py-2 text-left hover:bg-white/[0.06]"
+                  >
+                    <span className="block text-sm font-semibold text-text">{p.title}</span>
+                    <span className="block text-[12px] leading-snug text-text-dim">{p.hook}</span>
+                  </button>
+                </li>
+              ) : null;
+            })}
+          </ul>
+        </aside>
+      )}
+
+      {/* Turning and zooming for a keyboard, a switch, or a thumb. A drag and the wheel do the same. */}
+      {ready && (
+        <div
+          role="group"
+          aria-label="View"
+          className={`absolute left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 px-2 py-1.5 max-lg:bottom-[calc(38dvh+1.5rem)] lg:bottom-8 ${PANEL} !rounded-full`}
+        >
+          <button type="button" onClick={() => world.current?.turn(-TURN_STEP)} aria-label="Turn left" className={CONTROL}>
+            <span aria-hidden="true">↺</span>
+          </button>
+          <button type="button" onClick={() => world.current?.turn(TURN_STEP)} aria-label="Turn right" className={CONTROL}>
+            <span aria-hidden="true">↻</span>
+          </button>
+          <span aria-hidden="true" className="mx-1 h-5 w-px bg-white/[0.14]" />
+          <button type="button" onClick={() => world.current?.zoom(ZOOM_STEP)} aria-label="Zoom in" className={CONTROL}>
+            <span aria-hidden="true">+</span>
+          </button>
+          <button type="button" onClick={() => world.current?.zoom(1 / ZOOM_STEP)} aria-label="Zoom out" className={CONTROL}>
+            <span aria-hidden="true">−</span>
+          </button>
+          <p className="hidden pl-2 pr-3 text-[11px] text-text-dim xl:block">
+            Arrows or W A S D drive. Drag to turn. Scroll to zoom.
+          </p>
+        </div>
+      )}
+
+      {/* Beside a building: say so, and say how to open it. */}
+      {nearProject && (
+        <p
+          role="status"
+          className={`absolute left-1/2 z-10 -translate-x-1/2 px-4 py-2 text-sm text-text max-lg:bottom-[calc(38dvh+5rem)] lg:bottom-24 ${PANEL} !rounded-full`}
+        >
+          <kbd className="mr-2 rounded-md border border-white/[0.2] px-1.5 py-0.5 font-mono text-[11px] text-text-dim">Enter</kbd>
+          Open {nearProject.title}
+        </p>
+      )}
+
+      {/* The end of the game is the one thing this site asks for. */}
+      {askOpen && (
+        <section
+          aria-label={`All ${TOUR.length} seen`}
+          className={`absolute left-1/2 top-8 z-30 w-[min(92vw,26rem)] -translate-x-1/2 p-6 ${PANEL}`}
+        >
+          <p className="eyebrow mb-2 text-accent-gold">All {TOUR.length} seen</p>
+          <h2 className="font-display text-2xl leading-tight text-text">You have been through all of it.</h2>
+          <p className="mt-2 text-sm leading-relaxed text-text-dim">
+            If any of it is close to what you are building, I would like to hear about it.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <a
+              href={`mailto:${CONTACT.email}`}
+              className="rounded-full bg-accent-sapphire-deep px-5 py-2.5 text-sm font-bold text-white"
+            >
+              Email me
+            </a>
+            <a
+              href={HERO.ctas.resume.href}
+              target="_blank"
+              rel="noreferrer"
+              className="text-sm font-semibold text-text-dim underline decoration-white/25 underline-offset-4 hover:text-text"
+            >
+              Resume
+            </a>
+            <button
+              type="button"
+              onClick={() => setAskOpen(false)}
+              className="text-sm font-semibold text-text-dim underline decoration-white/25 underline-offset-4 hover:text-text"
+            >
+              Keep looking around
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* The same world as a list. Everything the pointer can reach, the keyboard can. */}
+      <nav
+        aria-label="Districts and projects"
+        className={`absolute bottom-3 left-3 right-3 z-10 max-h-[38dvh] overflow-y-auto p-4 lg:bottom-8 lg:left-auto lg:right-8 lg:top-8 lg:max-h-none lg:w-[19rem] lg:p-5 ${PANEL} ${chosenProject ? "max-lg:hidden" : ""}`}
+      >
+        <div className="mb-3 flex items-baseline justify-between gap-3">
+          <p className="eyebrow">Seen {seen.size} of {TOUR.length}</p>
+          <span className="flex items-center gap-3">
+            {seen.size > 0 && (
+              <button
+                type="button"
+                onClick={startOver}
+                className="text-[11px] font-semibold text-text-dim underline decoration-white/25 underline-offset-4 hover:text-text"
+              >
+                Start over
+              </button>
+            )}
+            {(district || chosen) && (
+              <button
+                type="button"
+                onClick={showAll}
+                className="text-[11px] font-semibold text-text-dim underline decoration-white/25 underline-offset-4 hover:text-text"
+              >
+                Show all
+              </button>
+            )}
+          </span>
+        </div>
+        <ul className="flex flex-col gap-3">
+          {groups.map(({ district: d, projects }) => (
+            <li key={d.key}>
+              <button
+                type="button"
+                onClick={() => chooseDistrict(d.key)}
+                aria-current={district === d.key ? "true" : undefined}
+                className={`flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left text-[12px] font-semibold uppercase tracking-[0.12em] hover:bg-white/[0.06] ${district === d.key ? "bg-white/[0.06] text-text" : "text-text-dim"}`}
+              >
+                {/* The dot fills in when every building of the district has been seen. */}
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 shrink-0 rounded-full border"
+                  style={{
+                    borderColor: d.accent,
+                    background: projects.every((p) => seen.has(p.id)) ? d.accent : "transparent",
+                  }}
+                />
+                {d.title}
+              </button>
+              <ul className="mt-0.5">
+                {projects.map((p) => (
+                  <li key={p.id}>
+                    <button
+                      type="button"
+                      onClick={() => chooseProject(p.id)}
+                      onPointerEnter={() => world.current?.point(p.id)}
+                      onPointerLeave={() => world.current?.point(null)}
+                      onFocus={() => world.current?.point(p.id)}
+                      onBlur={() => world.current?.point(null)}
+                      aria-current={chosen === p.id ? "true" : undefined}
+                      aria-label={`${p.title}, ${p.status.toLowerCase()}${seen.has(p.id) ? ", seen" : ""}`}
+                      className={`flex w-full items-baseline justify-between gap-3 rounded-lg py-1 pl-2 pr-2 text-left text-sm hover:bg-white/[0.06] ${chosen === p.id || hovered === p.id ? "bg-white/[0.06] text-text" : "text-text"}`}
+                    >
+                      <span>
+                        <span
+                          aria-hidden="true"
+                          className={`mr-1.5 inline-block w-3 text-[11px] ${seen.has(p.id) ? "" : "opacity-0"}`}
+                          style={{ color: d.accent }}
+                        >
+                          ✓
+                        </span>
+                        {p.title}
+                      </span>
+                      <span className={`shrink-0 font-mono text-[10px] uppercase tracking-[0.1em] ${STATUS[p.status]}`}>
+                        {p.status}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+        {/* What the badges mean, by the rule the cards are held to. */}
+        <p className="mt-4 border-t border-white/[0.1] pt-3 text-[11px] leading-relaxed text-text-dim">
+          <span className="font-mono uppercase tracking-[0.1em] text-accent-viridian">Shipped</span>: the code is public,
+          its README says how to run it, and a test or result is on record.{" "}
+          <span className="font-mono uppercase tracking-[0.1em] text-text">Prototype</span>: not all three yet.
+        </p>
+      </nav>
+    </main>
+  );
+};
+
+export default WorldPage;

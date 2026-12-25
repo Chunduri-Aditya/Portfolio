@@ -59,6 +59,9 @@ export default defineConfig({
       name: 'emit-route-pages',
       closeBundle() {
         const html = readFileSync(join(__dirname, 'dist', 'index.html'), 'utf8')
+        // The plain text version of the site: one page, at /plain.
+        mkdirSync(join(__dirname, 'dist', 'plain'), { recursive: true })
+        writeFileSync(join(__dirname, 'dist', 'plain', 'index.html'), html)
         for (const id of caseStudyIds()) {
           const dir = join(__dirname, 'dist', 'work', id)
           mkdirSync(dir, { recursive: true })
@@ -82,7 +85,7 @@ export default defineConfig({
         // Trailing slash matches the emitted directory index, so the canonical
         // URL is the one Pages serves directly rather than one it redirects to.
         // Renamed ids (RENAMED_CASE_STUDY_IDS) are absent on purpose: their stubs redirect and are not pages.
-        const urls = ['', ...caseStudyIds().map((id) => `work/${id}/`)]
+        const urls = ['', 'plain/', ...caseStudyIds().map((id) => `work/${id}/`)]
         const body = urls
           .map((path) => `  <url>\n    <loc>${base}${path}</loc>\n  </url>`)
           .join('\n')
