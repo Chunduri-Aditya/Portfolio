@@ -231,11 +231,12 @@ data (`text-rose-400` and similar).
 `public/Docs/Aditya_Chunduri.pdf` is the one resume for the portfolio, built on
 2026-12-24 in career-ops from
 `output/resume-2026-12-24/portfolio/portfolio-2026-12-24-spec.json` and its
-claims file, sha256 `b9df1422…2d848b4`. The resume gate passed it that day: one
+claims file, sha256 `3468c941…aaf5645`. The resume gate passed it that day: one
 page, fill 99.3 percent, every number checked against truth.md Section 1, all
 five roles and titles as in cv.md. Projects: MetaLearnML, AI Health Journal,
-racket_vision, taintgate, chosen by the owner from a ranking by strength of
-evidence. It lists two preprints (rows PRE2 and A1); the site lists one until
+racket_vision, blackbox_lab. The first three are the owner's choice from a
+ranking by strength of evidence; blackbox_lab replaced taintgate at his word
+the same evening, and the gate passed the page again. It lists two preprints (rows PRE2 and A1); the site lists one until
 the owner decides on PRE2.
 
 ## Portfolio PDF
