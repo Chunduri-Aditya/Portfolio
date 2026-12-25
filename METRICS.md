@@ -228,11 +228,15 @@ data (`text-rose-400` and similar).
 
 ## Resume PDF
 
-`public/Docs/Aditya_Chunduri.pdf` is the general best resume of 2026-09-28
-(title "AI/ML Engineer"), built from
-`Desktop/I_got_the_job/work/general-best-2026-09-28/Aditya_Chunduri_Resume.tex`,
-sha256 `686eefc9…810b7`. It predates truth.md and may carry figures this
-ledger retires; WP4 lists any hits for Aditya (finding D1).
+`public/Docs/Aditya_Chunduri.pdf` is the one resume for the portfolio, built on
+2026-12-24 in career-ops from
+`output/resume-2026-12-24/portfolio/portfolio-2026-12-24-spec.json` and its
+claims file, sha256 `b9df1422…2d848b4`. The resume gate passed it that day: one
+page, fill 99.3 percent, every number checked against truth.md Section 1, all
+five roles and titles as in cv.md. Projects: MetaLearnML, AI Health Journal,
+racket_vision, taintgate, chosen by the owner from a ranking by strength of
+evidence. It lists two preprints (rows PRE2 and A1); the site lists one until
+the owner decides on PRE2.
 
 ## Portfolio PDF
 
