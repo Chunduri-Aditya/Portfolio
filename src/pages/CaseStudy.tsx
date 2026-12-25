@@ -3,7 +3,8 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { ArrowLeft, ExternalLink, Github, Lock, Play } from "lucide-react";
 
 import { PROJECTS } from "../data/content";
-import { hasCaseStudy, renamedCaseStudyId } from "../lib/caseStudies";
+import { CASE_STUDY_IDS, hasCaseStudy, renamedCaseStudyId } from "../lib/caseStudies";
+import { markSeen } from "../world/seen";
 import { Icon } from "../lib/iconMap";
 import { PROJECT_VIZ } from "../lib/projectViz";
 import { requestAccessHref } from "../lib/projectLinks";
@@ -32,6 +33,8 @@ const CaseStudy: React.FC = () => {
 
   useEffect(() => {
     if (!project) return;
+    // Reading a case study is seeing the project, for the count in the world.
+    markSeen(project.id);
     const previous = document.title;
     document.title = `${project.title} — Aditya Chunduri`;
     return () => {
@@ -49,6 +52,13 @@ const CaseStudy: React.FC = () => {
 
   const viz = PROJECT_VIZ[project.id];
 
+  // The case studies form a ring, in the order of the project list.
+  const at = CASE_STUDY_IDS.indexOf(project.id);
+  const neighbour = (step: number) =>
+    PROJECTS.projects.find((p) => p.id === CASE_STUDY_IDS[(at + step + CASE_STUDY_IDS.length) % CASE_STUDY_IDS.length]);
+  const before = neighbour(-1);
+  const after = neighbour(1);
+
   return (
     <div className="min-h-[100dvh] font-sans text-text antialiased">
       <a href="#case-study" className="skip-link">
@@ -56,13 +66,19 @@ const CaseStudy: React.FC = () => {
       </a>
 
       <main id="case-study" className="mx-auto w-full max-w-3xl px-4 pb-24 pt-12 sm:px-6">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-[13px] font-semibold text-text-dim transition-colors hover:text-text"
-        >
-          <ArrowLeft size={15} strokeWidth={2} />
-          All work
-        </Link>
+        {/* Two ways back: the list of all work as a page, or the world. */}
+        <nav aria-label="Back" className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <Link
+            to="/plain#projects"
+            className="inline-flex items-center gap-2 text-[13px] font-semibold text-text-dim transition-colors hover:text-text"
+          >
+            <ArrowLeft size={15} strokeWidth={2} />
+            All work
+          </Link>
+          <Link to="/" className="text-[13px] font-semibold text-text-dim transition-colors hover:text-text">
+            The world
+          </Link>
+        </nav>
 
         <header className="mt-8">
           <div className="flex items-start gap-4">
@@ -84,7 +100,9 @@ const CaseStudy: React.FC = () => {
             </div>
           </div>
 
-          <p className="mt-8 text-[17px] leading-relaxed text-text-dim">{project.oneLiner}</p>
+          {/* The plain line first, the technical paragraph after it. */}
+          <p className="mt-8 font-display text-2xl leading-snug text-text">{project.hook}</p>
+          <p className="mt-4 text-[17px] leading-relaxed text-text-dim">{project.oneLiner}</p>
 
           <ul className="mt-6 flex flex-wrap gap-2">
             {project.tags.map((tag) => (
@@ -278,6 +296,25 @@ const CaseStudy: React.FC = () => {
             </div>
           </Section>
         </div>
+
+        {before && after && (
+          <nav aria-label="More case studies" className="mt-14 grid gap-3 border-t border-white/[0.08] pt-8 sm:grid-cols-2">
+            <Link
+              to={`/work/${before.id}`}
+              className="rounded-2xl border border-white/[0.12] px-5 py-4 transition-colors hover:border-white/25"
+            >
+              <span className="eyebrow">Previous</span>
+              <span className="mt-1 block font-display text-lg text-text">{before.title}</span>
+            </Link>
+            <Link
+              to={`/work/${after.id}`}
+              className="rounded-2xl border border-white/[0.12] px-5 py-4 text-right transition-colors hover:border-white/25"
+            >
+              <span className="eyebrow">Next</span>
+              <span className="mt-1 block font-display text-lg text-text">{after.title}</span>
+            </Link>
+          </nav>
+        )}
       </main>
     </div>
   );

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import CaseStudy from "./CaseStudy";
 import { PROJECTS } from "../data/content";
@@ -93,5 +93,50 @@ describe("CaseStudy", () => {
     for (const project of PROJECTS.projects) {
       expect(HUE[project.discipline], `no hue for "${project.discipline}"`).toBeDefined();
     }
+  });
+});
+
+describe("moving between case studies", () => {
+  const withPage = PROJECTS.projects.filter(hasCaseStudy);
+
+  test("a case study opens with the plain line before the technical paragraph", () => {
+    const project = withPage[0];
+    const { container } = renderAt(`/work/${project.id}`);
+
+    const text = container.textContent ?? "";
+    expect(text.indexOf(project.hook)).toBeGreaterThan(-1);
+    expect(text.indexOf(project.hook)).toBeLessThan(text.indexOf(project.oneLiner));
+  });
+
+  test("each case study links to the one before and the one after, in list order", () => {
+    const project = withPage[1];
+    renderAt(`/work/${project.id}`);
+
+    const more = screen.getByRole("navigation", { name: /more case studies/i });
+    expect(within(more).getByRole("link", { name: new RegExp(withPage[0].title) })).toHaveAttribute("href", `/work/${withPage[0].id}`);
+    expect(within(more).getByRole("link", { name: new RegExp(withPage[2].title) })).toHaveAttribute("href", `/work/${withPage[2].id}`);
+  });
+
+  test("the last case study leads back round to the first", () => {
+    const last = withPage[withPage.length - 1];
+    renderAt(`/work/${last.id}`);
+
+    const more = screen.getByRole("navigation", { name: /more case studies/i });
+    expect(within(more).getByRole("link", { name: new RegExp(`Next.*${withPage[0].title}`) })).toBeInTheDocument();
+  });
+
+  test("the way back offers the list of all work and the world", () => {
+    renderAt(`/work/${withPage[0].id}`);
+
+    const back = screen.getByRole("navigation", { name: /back/i });
+    expect(within(back).getByRole("link", { name: /all work/i })).toHaveAttribute("href", "/plain#projects");
+    expect(within(back).getByRole("link", { name: /the world/i })).toHaveAttribute("href", "/");
+  });
+
+  test("reading a case study counts the project as seen", () => {
+    localStorage.clear();
+    renderAt(`/work/${withPage[3].id}`);
+
+    expect(JSON.parse(localStorage.getItem("portfolio.world.seen") ?? "[]")).toContain(withPage[3].id);
   });
 });

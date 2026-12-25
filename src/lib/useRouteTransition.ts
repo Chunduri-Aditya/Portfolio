@@ -16,10 +16,14 @@ import { useLocation } from "react-router-dom";
  * because this focus is programmatic, not the result of a Tab press.
  */
 export function useRouteTransition(): void {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    // A link to a section of another page (for example /plain#projects) lands
+    // on that section. Everything else starts at the top.
+    const section = hash ? document.getElementById(hash.slice(1)) : null;
+    if (section) section.scrollIntoView();
+    else window.scrollTo(0, 0);
 
     // Wait for the incoming route to paint before looking for its heading.
     const raf = window.requestAnimationFrame(() => {
@@ -28,5 +32,8 @@ export function useRouteTransition(): void {
     });
 
     return () => window.cancelAnimationFrame(raf);
+    // Only a change of page moves the viewport. A change of hash alone is the
+    // browser's own job, and the page's own section links depend on that.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 }
