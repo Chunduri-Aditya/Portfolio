@@ -80,7 +80,7 @@ DISTRICTS = [
     dict(key="studio", title="Vision and audio", accent=lin("#c1743a"), accent_hex="#c1743a",
          at=(0.0, -10.4), projects=["racket-vision", "attention-drift-detector", "ai-remixmate"]),
 ]
-FEATURED = {"agent-shield", "ai-health-journal", "sourcewarden", "metalearnml"}
+FEATURED = {"agent-shield", "ai-health-journal", "metalearnml", "twin", "taintgate", "racket-vision"}
 
 # Bridges between the middle plate and its four neighbours: (centre, size) on the ground.
 BRIDGES = [((0.0, 5.2), (2.0, 1.7)), ((0.0, -5.2), (2.0, 1.7)), ((5.2, 0.0), (1.7, 2.0)), ((-5.2, 0.0), (1.7, 2.0))]
