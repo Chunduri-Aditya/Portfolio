@@ -3,6 +3,8 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import Portfolio from "./components/Portfolio";
 import CaseStudy from "./pages/CaseStudy";
+import EvalsLied from "./pages/EvalsLied";
+import HowIWork from "./pages/HowIWork";
 import WorldPage from "./world/WorldPage";
 import { hasWebGL2 } from "./world/support";
 import { useRouteTransition } from "./lib/useRouteTransition";
@@ -35,6 +37,8 @@ export const AppRoutes: React.FC = () => {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/plain" element={<Portfolio />} />
+      <Route path="/how-i-work" element={<HowIWork />} />
+      <Route path="/evals-lied" element={<EvalsLied />} />
       <Route path="/work/:projectId" element={<CaseStudy />} />
       {/*
         Anything else, including an unknown project id that CaseStudy itself

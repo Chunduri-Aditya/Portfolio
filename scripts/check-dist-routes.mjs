@@ -23,6 +23,7 @@ const server = await createServer({
   optimizeDeps: { disabled: true },
 });
 const { CASE_STUDY_IDS, RENAMED_CASE_STUDY_IDS } = await server.ssrLoadModule("/src/lib/caseStudies.ts");
+const { SITE_PAGES } = await server.ssrLoadModule("/src/lib/sitePages.ts");
 await server.close();
 const DIST = join(ROOT, "dist");
 const WORK = join(DIST, "work");
@@ -79,14 +80,18 @@ for (const id of CASE_STUDY_IDS) {
 for (const [from] of renamed) {
   check(!sitemap.includes(`work/${from}/`), `sitemap.xml omits the redirect stub work/${from}/`);
 }
-// (e) the plain text version of the site has its own page, and the sitemap lists it.
-const plain = join(DIST, "plain", "index.html");
-check(existsSync(plain) && read(plain).includes('id="root"'), "dist/plain/index.html is an app page");
-check(sitemap.includes(`<loc>${SITE}plain/</loc>`), "sitemap.xml lists plain/");
+// (e) each page beside the home page (the one page version, the two on method) has its own
+// file, and the sitemap lists it.
+for (const page of SITE_PAGES) {
+  const file = join(DIST, page, "index.html");
+  check(existsSync(file) && read(file).includes('id="root"'), `dist/${page}/index.html is an app page`);
+  check(sitemap.includes(`<loc>${SITE}${page}/</loc>`), `sitemap.xml lists ${page}/`);
+}
 const locCount = (sitemap.match(/<loc>/g) ?? []).length;
+const expectedLocs = CASE_STUDY_IDS.length + SITE_PAGES.length + 1;
 check(
-  locCount === CASE_STUDY_IDS.length + 2,
-  `sitemap.xml has ${CASE_STUDY_IDS.length + 2} URLs (home, plain and one per page), found ${locCount}`,
+  locCount === expectedLocs,
+  `sitemap.xml has ${expectedLocs} URLs (home, ${SITE_PAGES.length} pages and one per case study), found ${locCount}`,
 );
 
 console.log(`dist routes: ${CASE_STUDY_IDS.length} pages, ${renamed.length} redirect stubs, ${failures.length} failures`);

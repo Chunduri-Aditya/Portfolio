@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { CASE_STUDY_IDS, RENAMED_CASE_STUDY_IDS } from './src/lib/caseStudies'
+import { SITE_PAGES } from './src/lib/sitePages'
 import { redirectStubHtml } from './src/lib/redirectStub'
 
 // GitHub Pages base path - update this to match your repository name
@@ -59,9 +60,11 @@ export default defineConfig({
       name: 'emit-route-pages',
       closeBundle() {
         const html = readFileSync(join(__dirname, 'dist', 'index.html'), 'utf8')
-        // The plain text version of the site: one page, at /plain.
-        mkdirSync(join(__dirname, 'dist', 'plain'), { recursive: true })
-        writeFileSync(join(__dirname, 'dist', 'plain', 'index.html'), html)
+        // The pages beside the home page: the one page version, and the two on method.
+        for (const page of SITE_PAGES) {
+          mkdirSync(join(__dirname, 'dist', page), { recursive: true })
+          writeFileSync(join(__dirname, 'dist', page, 'index.html'), html)
+        }
         for (const id of caseStudyIds()) {
           const dir = join(__dirname, 'dist', 'work', id)
           mkdirSync(dir, { recursive: true })
@@ -85,7 +88,7 @@ export default defineConfig({
         // Trailing slash matches the emitted directory index, so the canonical
         // URL is the one Pages serves directly rather than one it redirects to.
         // Renamed ids (RENAMED_CASE_STUDY_IDS) are absent on purpose: their stubs redirect and are not pages.
-        const urls = ['', 'plain/', ...caseStudyIds().map((id) => `work/${id}/`)]
+        const urls = ['', ...SITE_PAGES.map((page) => `${page}/`), ...caseStudyIds().map((id) => `work/${id}/`)]
         const body = urls
           .map((path) => `  <url>\n    <loc>${base}${path}</loc>\n  </url>`)
           .join('\n')

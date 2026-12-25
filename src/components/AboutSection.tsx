@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { AnimatedSection } from "./AnimatedSection";
 import { ABOUT } from "../data/content";
 
@@ -21,6 +22,14 @@ const AboutSection: React.FC = () => (
           {p}
         </p>
       ))}
+      <p className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-[14px] font-semibold">
+        <Link to="/how-i-work" className="text-text underline decoration-white/25 underline-offset-4">
+          How I work
+        </Link>
+        <Link to="/evals-lied" className="text-text underline decoration-white/25 underline-offset-4">
+          Where my evals lied
+        </Link>
+      </p>
     </div>
   </AnimatedSection>
 );

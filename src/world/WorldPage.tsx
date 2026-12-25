@@ -86,6 +86,7 @@ const WorldPage: React.FC = () => {
   const navigate = useNavigate();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mainRef = useRef<HTMLElement>(null);
+  const identity = useRef<HTMLElement>(null);
   const world = useRef<WorldHandle | null>(null);
   const labels = useRef(new Map<string, HTMLElement>());
   const tipRef = useRef<HTMLDivElement>(null);
@@ -174,8 +175,16 @@ const WorldPage: React.FC = () => {
     // identity panel; before that the world may use the space below it.
     const insets = () => {
       const wide = main.clientWidth >= 1024;
-      if (!wide) return { top: 236, right: 12, bottom: main.clientHeight * 0.4, left: 12 };
-      return { top: panelOpen.current ? 32 : 110, right: 344, bottom: 64, left: panelOpen.current ? 460 : 300 };
+      if (!wide) {
+        // On a phone the identity panel is on top and the list, or an open
+        // panel, at the bottom. The world gets what lies between, measured, so
+        // a longer first sentence cannot push the panel over the picture.
+        const top = (identity.current?.offsetHeight ?? 220) + 20;
+        const bottom = main.clientHeight * (panelOpen.current ? 0.48 : 0.26) + (panelOpen.current ? 16 : 72);
+        return { top, right: 12, bottom, left: 12 };
+      }
+      // The identity panel is about 350 wide and 300 tall. The world is framed clear of it.
+      return { top: panelOpen.current ? 32 : 90, right: 344, bottom: 64, left: panelOpen.current ? 460 : 400 };
     };
 
     const place = (toScreen: (p: Vec3) => { x: number; y: number }) => {
@@ -371,7 +380,10 @@ const WorldPage: React.FC = () => {
       </div>
 
       {/* Who this is. Real text, readable before the world loads. */}
-      <header className={`absolute left-3 right-3 top-3 z-10 p-5 lg:left-8 lg:right-auto lg:top-8 lg:w-[26rem] lg:p-7 ${PANEL}`}>
+      <header
+        ref={identity}
+        className={`absolute left-3 right-3 top-3 z-10 p-4 lg:left-8 lg:right-auto lg:top-8 lg:w-[26rem] lg:p-7 ${PANEL}`}
+      >
         <div className="mb-3 flex flex-wrap items-center gap-3">
           {/* Focus lands here after a route change so a screen reader starts at the
               name. That focus is not a Tab press, so it shows no ring; the inline
@@ -390,9 +402,15 @@ const WorldPage: React.FC = () => {
             {HERO.availability}
           </span>
         </div>
-        <p className="font-display text-3xl leading-[1.05] text-text lg:text-[2.6rem]">{HERO.roleLabel}</p>
+        <p className="font-display text-2xl leading-[1.05] text-text lg:text-[2.6rem]">{HERO.roleLabel}</p>
         <p className="mt-3 text-sm leading-relaxed text-text lg:mt-4 lg:text-base">{HERO.headline}</p>
-        <p className="mt-2 text-[13px] leading-relaxed text-text-dim">{HERO.method}</p>
+        {/* How he works, in one line, and the way to the page that shows it. */}
+        <Link
+          to="/how-i-work"
+          className="mt-2 block text-[13px] leading-relaxed text-text-dim underline decoration-white/20 underline-offset-4 hover:text-text"
+        >
+          {HERO.method}
+        </Link>
         <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 lg:mt-7">
           <button
             type="button"
@@ -414,6 +432,12 @@ const WorldPage: React.FC = () => {
             <Icon name={HERO.ctas.resume.iconName} size={15} />
             {HERO.ctas.resume.label}
           </a>
+          <Link
+            to="/evals-lied"
+            className="text-sm font-semibold text-text-dim underline decoration-white/25 underline-offset-4 hover:text-text"
+          >
+            Where my evals lied
+          </Link>
           <Link
             to="/plain"
             className="text-sm font-semibold text-text-dim underline decoration-white/25 underline-offset-4 hover:text-text"
@@ -534,7 +558,7 @@ const WorldPage: React.FC = () => {
         <div
           role="group"
           aria-label="View"
-          className={`absolute left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 px-2 py-1.5 max-lg:bottom-[calc(38dvh+1.5rem)] lg:bottom-8 ${PANEL} !rounded-full`}
+          className={`absolute left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 px-2 py-1.5 max-lg:bottom-[calc(26dvh+1.25rem)] lg:bottom-8 ${PANEL} !rounded-full ${chosenProject || districtInView ? "max-lg:hidden" : ""}`}
         >
           <button type="button" onClick={() => world.current?.turn(-TURN_STEP)} aria-label="Turn left" className={CONTROL}>
             <span aria-hidden="true">↺</span>
@@ -608,7 +632,7 @@ const WorldPage: React.FC = () => {
       {/* The same world as a list. Everything the pointer can reach, the keyboard can. */}
       <nav
         aria-label="Districts and projects"
-        className={`absolute bottom-3 left-3 right-3 z-10 max-h-[38dvh] overflow-y-auto p-4 lg:bottom-8 lg:left-auto lg:right-8 lg:top-8 lg:max-h-none lg:w-[19rem] lg:p-5 ${PANEL} ${chosenProject ? "max-lg:hidden" : ""}`}
+        className={`absolute bottom-3 left-3 right-3 z-10 max-h-[26dvh] overflow-y-auto p-4 lg:bottom-8 lg:left-auto lg:right-8 lg:top-8 lg:max-h-none lg:w-[19rem] lg:p-5 ${PANEL} ${chosenProject || districtInView ? "max-lg:hidden" : ""}`}
       >
         <div className="mb-3 flex items-baseline justify-between gap-3">
           <p className="eyebrow">Seen {seen.size} of {TOUR.length}</p>
