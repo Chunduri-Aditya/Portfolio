@@ -29,14 +29,14 @@
     "key": "scorers",
     "label": "Scorers",
     "x": 0.7898,
-    "y": 0.5826,
+    "y": 0.6024,
     "side": "below"
    },
    {
     "key": "untrusted",
     "label": "Untrusted text / MCP",
     "x": 0.2102,
-    "y": 0.4451,
+    "y": 0.4367,
     "side": "above"
    },
    {
@@ -118,7 +118,7 @@
     "key": "ranker",
     "label": "Proxy score + meta-learner",
     "x": 0.8722,
-    "y": 0.6444,
+    "y": 0.6648,
     "side": "below"
    },
    {
@@ -146,7 +146,7 @@
     "key": "report",
     "label": "Benchmark report",
     "x": 0.1278,
-    "y": 0.3319,
+    "y": 0.3115,
     "side": "above"
    }
   ],
@@ -204,7 +204,7 @@
     "key": "retrieve",
     "label": "Retrieve (optional)",
     "x": 0.8498,
-    "y": 0.5997,
+    "y": 0.6236,
     "side": "below"
    },
    {
@@ -225,7 +225,7 @@
     "key": "crisis",
     "label": "Crisis screen",
     "x": 0.1502,
-    "y": 0.3866,
+    "y": 0.3396,
     "side": "above"
    }
   ],
@@ -282,7 +282,7 @@
     "key": "approval",
     "label": "Approval card",
     "x": 0.8722,
-    "y": 0.6444,
+    "y": 0.6648,
     "side": "below"
    },
    {
@@ -310,7 +310,7 @@
     "key": "memory",
     "label": "memory.py",
     "x": 0.1278,
-    "y": 0.3392,
+    "y": 0.3158,
     "side": "above"
    }
   ],
@@ -338,6 +338,148 @@
    [
     "mcp",
     "loop"
+   ]
+  ]
+ },
+ "taintgate": {
+  "image": "diagrams/taintgate.webp",
+  "width": 1600,
+  "height": 1000,
+  "parts": [
+   {
+    "key": "tool-result",
+    "label": "Tool result",
+    "x": 0.5906,
+    "y": 0.1863,
+    "side": "right"
+   },
+   {
+    "key": "hook",
+    "label": "PostToolUse hook",
+    "x": 0.7655,
+    "y": 0.3262,
+    "side": "right"
+   },
+   {
+    "key": "screener",
+    "label": "Agent Shield screener",
+    "x": 0.8498,
+    "y": 0.6236,
+    "side": "below"
+   },
+   {
+    "key": "pass",
+    "label": "Clean: pass through",
+    "x": 0.4094,
+    "y": 0.7949,
+    "side": "left"
+   },
+   {
+    "key": "wrap",
+    "label": "Flagged: wrap + taint",
+    "x": 0.2345,
+    "y": 0.655,
+    "side": "left"
+   },
+   {
+    "key": "gate",
+    "label": "PreToolUse gate",
+    "x": 0.1502,
+    "y": 0.3283,
+    "side": "above"
+   }
+  ],
+  "flow": [
+   [
+    "tool-result",
+    "hook"
+   ],
+   [
+    "hook",
+    "screener"
+   ],
+   [
+    "screener",
+    "pass"
+   ],
+   [
+    "hook",
+    "wrap"
+   ],
+   [
+    "wrap",
+    "gate"
+   ]
+  ]
+ },
+ "racket-vision": {
+  "image": "diagrams/racket-vision.webp",
+  "width": 1600,
+  "height": 1000,
+  "parts": [
+   {
+    "key": "frames",
+    "label": "3 video frames",
+    "x": 0.5906,
+    "y": 0.1863,
+    "side": "right"
+   },
+   {
+    "key": "encoder",
+    "label": "MobileNetV3 Large",
+    "x": 0.7655,
+    "y": 0.3262,
+    "side": "right"
+   },
+   {
+    "key": "decoder",
+    "label": "U-Net decoder",
+    "x": 0.8498,
+    "y": 0.6236,
+    "side": "below"
+   },
+   {
+    "key": "peak",
+    "label": "Heatmap peak = ball point",
+    "x": 0.4094,
+    "y": 0.7949,
+    "side": "left"
+   },
+   {
+    "key": "score",
+    "label": "Score: hit within 2 px",
+    "x": 0.2345,
+    "y": 0.655,
+    "side": "left"
+   },
+   {
+    "key": "results",
+    "label": "results/*.json -> table",
+    "x": 0.1502,
+    "y": 0.3724,
+    "side": "above"
+   }
+  ],
+  "flow": [
+   [
+    "frames",
+    "encoder"
+   ],
+   [
+    "encoder",
+    "decoder"
+   ],
+   [
+    "decoder",
+    "peak"
+   ],
+   [
+    "peak",
+    "score"
+   ],
+   [
+    "score",
+    "results"
    ]
   ]
  }

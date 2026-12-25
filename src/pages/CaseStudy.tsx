@@ -5,9 +5,11 @@ import { ArrowLeft, ExternalLink, Github, Lock, Play } from "lucide-react";
 import { PROJECTS } from "../data/content";
 import { CASE_STUDY_IDS, hasCaseStudy, renamedCaseStudyId } from "../lib/caseStudies";
 import { markSeen } from "../world/seen";
+import { BUILD_METHOD } from "../data/method";
 import { Icon } from "../lib/iconMap";
 import { PROJECT_VIZ } from "../lib/projectViz";
 import { requestAccessHref, walkthroughHref } from "../lib/projectLinks";
+import ArchitectureStill, { hasArchitectureStill } from "../components/ArchitectureStill";
 import FlowDiagram from "../components/FlowDiagram";
 import MiniViz from "../components/MiniViz";
 import ContextDemo from "../components/ContextDemo";
@@ -183,11 +185,28 @@ const CaseStudy: React.FC = () => {
               scroll container instead of forcing the page to scroll sideways on
               a phone.
             */}
-            <div className="code-block mt-4 overflow-x-auto p-4">
-              <pre className="w-max whitespace-pre font-mono text-[11px] leading-relaxed text-accent-teal/80">
-                {project.architecture.diagram}
-              </pre>
-            </div>
+            {hasArchitectureStill(project.id) ? (
+              <>
+                <ArchitectureStill projectId={project.id} title={project.title} />
+                {/* The text diagram carries detail the picture leaves out, so it stays, folded. */}
+                <details className="mt-4">
+                  <summary className="cursor-pointer text-[13px] font-semibold text-text-dim hover:text-text">
+                    The same diagram as text, with every branch
+                  </summary>
+                  <div className="code-block mt-3 overflow-x-auto p-4">
+                    <pre className="w-max whitespace-pre font-mono text-[11px] leading-relaxed text-accent-teal/80">
+                      {project.architecture.diagram}
+                    </pre>
+                  </div>
+                </details>
+              </>
+            ) : (
+              <div className="code-block mt-4 overflow-x-auto p-4">
+                <pre className="w-max whitespace-pre font-mono text-[11px] leading-relaxed text-accent-teal/80">
+                  {project.architecture.diagram}
+                </pre>
+              </div>
+            )}
           </Section>
 
           <Section label="Tradeoffs">
@@ -248,6 +267,18 @@ const CaseStudy: React.FC = () => {
                 anyone&rsquo;s notes.
               </p>
               <ContextDemo />
+            </Section>
+          )}
+
+          {/* Who built what, on the featured pages, once the fact file allows the sentence. */}
+          {BUILD_METHOD.cleared && project.featured && (
+            <Section label="Build method">
+              <p className="max-w-2xl text-[15px] leading-relaxed text-text-dim">
+                {BUILD_METHOD.sentence}{" "}
+                <Link to="/how-i-work" className="font-semibold text-text underline decoration-white/25 underline-offset-4">
+                  How I work
+                </Link>
+              </p>
             </Section>
           )}
 

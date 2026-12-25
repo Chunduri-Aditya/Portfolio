@@ -153,4 +153,28 @@ describe("moving between case studies", () => {
 
     expect(JSON.parse(localStorage.getItem("portfolio.world.seen") ?? "[]")).toContain(withPage[3].id);
   });
+
+  test("a featured case study shows its architecture as a picture with every part named", () => {
+    renderAt("/work/taintgate");
+
+    const picture = screen.getByRole("img", { name: /parts of taintgate/i });
+    expect(picture.getAttribute("src")).toMatch(/diagrams\/taintgate\.webp$/);
+    const names = within(screen.getByRole("figure")).getAllByRole("listitem").map((li) => li.textContent);
+    expect(names).toEqual([
+      "Tool result",
+      "PostToolUse hook",
+      "Agent Shield screener",
+      "Clean: pass through",
+      "Flagged: wrap + taint",
+      "PreToolUse gate",
+    ]);
+  });
+
+  test("a case study without a rendered picture keeps its text diagram in the open", () => {
+    const { container } = renderAt("/work/sourcewarden");
+
+    expect(screen.queryByRole("figure")).toBeNull();
+    expect(container.querySelector("details pre")).toBeNull();
+    expect(container.querySelector("pre")).not.toBeNull();
+  });
 });
