@@ -95,6 +95,7 @@ const CaseStudy: React.FC = () => {
               <h1
                 data-route-heading
                 tabIndex={-1}
+                style={{ outline: "none" }}
                 className="font-display text-3xl leading-tight text-text sm:text-4xl"
               >
                 {project.title}

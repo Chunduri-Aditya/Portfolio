@@ -40,7 +40,7 @@ const PageShell: React.FC<{ title: string; eyebrow: string; children: React.Reac
         </nav>
         <header className="mt-8">
           <p className="eyebrow mb-2">{eyebrow}</p>
-          <h1 data-route-heading tabIndex={-1} className="font-display text-3xl leading-tight text-text sm:text-4xl">
+          <h1 data-route-heading tabIndex={-1} style={{ outline: "none" }} className="font-display text-3xl leading-tight text-text sm:text-4xl">
             {title}
           </h1>
         </header>

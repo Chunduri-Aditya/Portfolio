@@ -84,12 +84,14 @@ FEATURED = {"agent-shield", "ai-health-journal", "metalearnml", "twin", "taintga
 
 # Bridges between the middle plate and its four neighbours: (centre, size) on the ground.
 BRIDGES = [((0.0, 5.2), (2.0, 1.7)), ((0.0, -5.2), (2.0, 1.7)), ((5.2, 0.0), (1.7, 2.0)), ((-5.2, 0.0), (1.7, 2.0))]
-# Where the rover waits when the page opens, on the middle plate.
-ROVER_START = (0.0, -3.3)
-# The rover is built and baked out here, clear of every shadow, and placed by the page.
-ROVER_BAKE_AT = (26.0, -26.0)
+# Where the drone waits when the page opens, over the middle plate.
+DRONE_START = (0.0, -3.3)
+# The drone is built and baked out here, clear of every shadow, and placed by the page.
+DRONE_BAKE_AT = (26.0, -26.0)
 
-# What the rover cannot drive through, collected while the world is built.
+# Footprints of what stands on the ground, collected while the world is built.
+# The site used them while the visitor drove a rover. The drone flies over
+# everything, so they are no longer written to world.json.
 BLOCKS = []
 
 PLATE_SIZE = 9.2
@@ -475,7 +477,7 @@ def station_studio(k, x, y, z, i):
 
 
 def ground():
-    """The bridges between the plates, and the rover the visitor drives."""
+    """The bridges between the plates, and the drone the visitor flies."""
     k = Kit((0.0, 0.0), GOLD, "ground")
     k.blocks = False
     for (x, y), (w, d) in BRIDGES:
@@ -489,20 +491,32 @@ def ground():
             else:
                 k.box((0.08, d, 0.1), (x + side * (w / 2 - 0.1), y, TOP + 0.05), k.slate, bevel=0.02)
 
-    # The rover: a small porcelain body on four wheels, a visor in front and a
-    # light on a mast. Its nose points along +X here; the page turns it.
-    k.use("rover")
-    x, y = ROVER_BAKE_AT
-    z = TOP
-    k.box((0.62, 0.42, 0.2), (x, y, z + 0.24), k.porcelain, bevel=0.07)
-    k.box((0.34, 0.34, 0.13), (x - 0.06, y, z + 0.4), k.stone, bevel=0.05)
-    k.box((0.06, 0.3, 0.1), (x + 0.3, y, z + 0.27), k.glass, bevel=0.02)
-    for wx in (-0.2, 0.2):
-        for wy in (-0.24, 0.24):
-            k.cyl(0.11, 0.08, (x + wx, y + wy, z + 0.11), k.dark, verts=20, rot=(math.pi / 2, 0, 0), bevel=0.015)
-            k.cyl(0.045, 0.09, (x + wx, y + wy, z + 0.11), k.stone, verts=12, rot=(math.pi / 2, 0, 0), bevel=0)
-    k.cyl(0.018, 0.3, (x - 0.14, y, z + 0.6), k.slate, verts=8, bevel=0)
-    k.ball(0.06, (x - 0.14, y, z + 0.78), k.gold)
+    # The drone: a small porcelain body with a camera at the nose, four arms,
+    # a guard ring at the end of each, two skids and a gold light on its back.
+    # Its nose points along +X here; the page turns it. The four rotors are
+    # parts of their own, so the page can turn them while the drone flies.
+    x, y = DRONE_BAKE_AT
+    z = TOP + 1.0
+    reach = 0.37
+    k.use("drone")
+    k.box((0.5, 0.3, 0.13), (x, y, z), k.porcelain, bevel=0.05)
+    k.box((0.24, 0.22, 0.08), (x - 0.05, y, z + 0.09), k.stone, bevel=0.035)
+    k.box((0.05, 0.2, 0.08), (x + 0.26, y, z - 0.005), k.glass, bevel=0.02)
+    k.ball(0.045, (x - 0.14, y, z + 0.15), k.gold)
+    for side in (-1, 1):
+        k.box((0.4, 0.035, 0.03), (x, y + side * 0.13, z - 0.14), k.slate, bevel=0.012)
+        for end in (-0.14, 0.14):
+            k.cyl(0.012, 0.1, (x + end, y + side * 0.13, z - 0.09), k.slate, verts=8, bevel=0)
+    for ax in (-1, 1):
+        for ay in (-1, 1):
+            k.box((0.4, 0.05, 0.035), (x + ax * reach / 2, y + ay * reach / 2, z + 0.01), k.slate,
+                  bevel=0.014, rot=(0, 0, math.atan2(ay, ax)))
+            k.cyl(0.04, 0.09, (x + ax * reach, y + ay * reach, z + 0.045), k.dark, verts=12, bevel=0.01)
+            k.ring(0.2, 0.016, (x + ax * reach, y + ay * reach, z + 0.1), k.stone)
+    for name, ax, ay in (("a", 1, 1), ("b", 1, -1), ("c", -1, -1), ("d", -1, 1)):
+        k.part(f"rotor-{name}")
+        for turn in (0.0, math.pi / 2):
+            k.box((0.36, 0.04, 0.008), (x + ax * reach, y + ay * reach, z + 0.1), k.dark, bevel=0, rot=(0, 0, turn))
     k.use()
     return k.join()
 
@@ -675,7 +689,7 @@ def main():
     scene = setup()
     districts, data = build()
     extras = ground()
-    rover = next(o for o in extras if o.name == "rover")
+    drone = next(o for o in extras if o.name == "drone")
     cam = camera(scene)
     everything = [obj for group in districts for obj in group] + extras
     print("WORLD verts", sum(len(o.data.vertices) for o in everything), "objects", len(everything))
@@ -697,11 +711,11 @@ def main():
             camera=dict(direction=site(Vector((1, -1, 0.8165)).normalized()), target=site((0, 0, 1.0)), span=44),
             districts=data,
             walk=[site_rect(r) for r in WALK],
-            blocks=[site_rect(r) for r in BLOCKS],
-            rover=dict(
-                start=site((ROVER_START[0], ROVER_START[1], TOP)),
-                # Height of the rover's middle above the ground it stands on.
-                lift=round(rover.location.z - TOP, 3),
+            drone=dict(
+                # The point on the ground it waits over when the page opens.
+                start=site((DRONE_START[0], DRONE_START[1], TOP)),
+                # Height of its own middle above its skids. The page keeps it clear of what is under it.
+                middle=round(drone.dimensions.z / 2, 3),
             ),
         ), f, indent=1)
         f.write("\n")

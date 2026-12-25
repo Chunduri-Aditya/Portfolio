@@ -11,6 +11,7 @@ import type { WorldHandle } from "./worldScene";
 const WORLD_URL = `${import.meta.env.BASE_URL}world/world.glb`;
 
 const PROJECT_BY_ID = new Map(PROJECTS.projects.map((p) => [p.id, p]));
+const STATION_BY_ID = new Map(WORLD.districts.flatMap((d) => d.stations).map((s) => [s.id, s]));
 
 /**
  * The tour visits every project once: the six featured ones first, so a
@@ -22,6 +23,8 @@ const TOUR = [
   ...FEATURED,
   ...WORLD.districts.flatMap((d) => d.stations.map((s) => s.id)).filter((id) => !FEATURED.includes(id)),
 ];
+/** Which building's name wins a place when two would overlap: the featured six, then the rest. */
+const NAME_ORDER = TOUR;
 
 /**
  * What each district is about, for a reader who is not an engineer. The names
@@ -35,7 +38,7 @@ const DISTRICT_IN_PLAIN_WORDS: Record<string, string> = {
   studio: "Software that watches video or listens to music and makes sense of it.",
 };
 
-/** Keys that drive the rover, as steps right and up on the screen. */
+/** Keys that fly the drone, as steps right and up on the screen. */
 const DRIVE_KEYS: Record<string, [number, number]> = {
   ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
   w: [0, 1], s: [0, -1], a: [-1, 0], d: [1, 0],
@@ -67,11 +70,11 @@ const PANEL = "rounded-3xl border border-white/[0.12] bg-ink-2 shadow-lift";
  *    press a district or a project, in the picture or in the list. Every one
  *    of those also has a button or a key, so no pointer is needed.
  *
- * It plays like a small walk-around game. The visitor drives a rover with the
+ * It plays like a small game of looking around. The visitor flies a drone with the
  * arrow keys or W A S D, pulls up beside a building and opens it, and the
  * count of buildings seen fills up to all of them, which ends in the one ask
  * this site has: write to me, or read the resume. Nobody has to play: a click
- * on a building or on the list sends the rover there and opens the building at
+ * on a building or on the list sends the drone there and opens the building at
  * once, so the facts are never behind the game.
  *
  * The list on the right is the same world as text: every district and every
@@ -91,13 +94,16 @@ const WorldPage: React.FC = () => {
   const labels = useRef(new Map<string, HTMLElement>());
   const tipRef = useRef<HTMLDivElement>(null);
   const hoveredRef = useRef<string | null>(null);
+  /** The name over each building, by project id. */
+  const names = useRef(new Map<string, HTMLElement>());
+  const chosenRef = useRef<string | null>(null);
   const panelOpen = useRef(false);
 
   const [ready, setReady] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
   const [district, setDistrict] = useState<string | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
-  /** The building the rover is beside, when the visitor drove there. */
+  /** The building the drone is over, when the visitor flew there. */
   const [near, setNear] = useState<string | null>(null);
   const [seen, setSeen] = useState<Set<string>>(() => readSeen(TOUR));
   /** The ask is shown once, when the last building is opened in this visit. */
@@ -135,9 +141,9 @@ const WorldPage: React.FC = () => {
     setAskOpen(false);
   }, []);
 
-  // A building counts as seen when its panel is open and the rover stands
-  // beside it. A click in the list opens the panel at once and sends the rover,
-  // so nobody waits to read, but the count moves only when the rover arrives.
+  // A building counts as seen when its panel is open and the drone is over
+  // it. A click in the list opens the panel at once and sends the drone, so
+  // nobody waits to read, but the count moves only when the drone arrives.
   useEffect(() => {
     if (!chosen || near !== chosen) return;
     setSeen((before) => {
@@ -148,6 +154,11 @@ const WorldPage: React.FC = () => {
       return after;
     });
   }, [chosen, near]);
+
+  // The names in the picture give the open project's name the first place.
+  useEffect(() => {
+    chosenRef.current = chosen;
+  }, [chosen]);
 
   // The scene marks seen buildings on the ground.
   useEffect(() => {
@@ -187,7 +198,55 @@ const WorldPage: React.FC = () => {
       return { top: panelOpen.current ? 32 : 90, right: 344, bottom: 64, left: panelOpen.current ? 460 : 400 };
     };
 
-    const place = (toScreen: (p: Vec3) => { x: number; y: number }) => {
+    const place = (toScreen: (p: Vec3) => { x: number; y: number }, droneAt: Vec3) => {
+      const frame = main.getBoundingClientRect();
+      /** What the page's own panels cover. No name goes under one. */
+      const panels: { x0: number; y0: number; x1: number; y1: number }[] = [];
+      for (const el of main.querySelectorAll<HTMLElement>("[data-covers]")) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0) panels.push({ x0: r.left - frame.left, y0: r.top - frame.top, x1: r.right - frame.left, y1: r.bottom - frame.top });
+      }
+      // No name lies on the drone either.
+      const drone = toScreen(droneAt);
+      const droneBox = { x0: drone.x - 34, y0: drone.y - 26, x1: drone.x + 34, y1: drone.y + 26 };
+      const overlaps = (a: { x0: number; y0: number; x1: number; y1: number }, b: typeof a) =>
+        a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+      const taken = [...panels, droneBox];
+
+      // Every building carries its project's name: just above it, or just below
+      // when that place is taken. Where neither is free, the less important
+      // name is left out until the visitor zooms in or turns the world: the
+      // open project first, then the six featured ones, then the rest. The
+      // hovered building shows its tip instead. Building names are placed
+      // before district names, which take what room is left.
+      const order = chosenRef.current ? [chosenRef.current, ...NAME_ORDER.filter((id) => id !== chosenRef.current)] : NAME_ORDER;
+      for (const id of order) {
+        const el = names.current.get(id);
+        const at = STATION_BY_ID.get(id);
+        if (!el || !at) continue;
+        const w = el.offsetWidth;
+        const h = el.offsetHeight;
+        const above = toScreen([at.at[0], at.top + 0.55, at.at[2]]);
+        const below = toScreen([at.at[0], at.at[1], at.at[2]]);
+        const spots = [
+          { x: above.x, y: above.y - h, box: { x0: above.x - w / 2 - 3, y0: above.y - h - 3, x1: above.x + w / 2 + 3, y1: above.y + 3 } },
+          { x: below.x, y: below.y + 16, box: { x0: below.x - w / 2 - 3, y0: below.y + 13, x1: below.x + w / 2 + 3, y1: below.y + 19 + h } },
+        ];
+        // The open project's name gives way to nothing but the panels and the drone.
+        const blockers = id === chosenRef.current ? [...panels, droneBox] : taken;
+        const spot =
+          id === hoveredRef.current
+            ? undefined
+            : spots.find(
+                ({ box }) =>
+                  box.x0 > 0 && box.y0 > 0 && box.x1 < frame.width && box.y1 < frame.height && !blockers.some((t) => overlaps(box, t)),
+              );
+        el.style.visibility = spot ? "visible" : "hidden";
+        if (!spot) continue;
+        el.style.transform = `translate(${Math.round(spot.x)}px, ${Math.round(spot.y)}px) translate(-50%, 0)`;
+        taken.push(spot.box);
+      }
+
       // A district's name sits just outside the corner of its plate that
       // points away from the middle of the world, whichever corner that is
       // after a turn. There it lies over empty ground, never over a neighbour,
@@ -197,15 +256,21 @@ const WorldPage: React.FC = () => {
       for (const d of WORLD.districts) {
         const el = labels.current.get(d.key);
         if (!el) continue;
+        const w = el.offsetWidth;
+        const h = el.offsetHeight;
         if (d.at[0] === 0 && d.at[2] === 0) {
           const top = toScreen([0, 5.4, 0]);
+          const box = { x0: top.x - w / 2, y0: top.y - h, x1: top.x + w / 2, y1: top.y };
+          const free = !taken.some((t) => overlaps(box, t));
+          el.style.visibility = free ? "visible" : "hidden";
           el.style.transform = `translate(${Math.round(top.x)}px, ${Math.round(top.y)}px) translate(-50%, -100%)`;
+          if (free) taken.push(box);
           continue;
         }
-        const h = d.size / 2;
+        const reach = d.size / 2;
         let outer = middle;
         let farthest = -1;
-        for (const [sx, sz] of [[-h, -h], [h, -h], [h, h], [-h, h]]) {
+        for (const [sx, sz] of [[-reach, -reach], [reach, -reach], [reach, reach], [-reach, reach]]) {
           const corner = toScreen([d.at[0] + sx, 0, d.at[2] + sz]);
           const distance = Math.hypot(corner.x - middle.x, corner.y - middle.y);
           if (distance > farthest) {
@@ -215,11 +280,19 @@ const WorldPage: React.FC = () => {
         }
         const push = 20 / Math.max(farthest, 1);
         // Kept clear of the list on the right, so a name is never cut off under it.
-        const half = el.offsetWidth / 2 + 8;
+        // Nudged clear of the list on the right when its corner is close to it.
+        // A name that would have to move far from its district, or would lie
+        // under a panel or on the drone, is left out until the view changes.
+        const half = w / 2 + 8;
         const rightEdge = main.clientWidth - (main.clientWidth >= 1024 ? 344 : 0);
-        const x = Math.min(Math.max(outer.x + (outer.x - middle.x) * push, half), rightEdge - half);
+        const natural = outer.x + (outer.x - middle.x) * push;
+        const x = Math.min(Math.max(natural, half), rightEdge - half);
         const y = outer.y + (outer.y - middle.y) * push;
+        const box = { x0: x - w / 2, y0: y - h / 2, x1: x + w / 2, y1: y + h / 2 };
+        const free = Math.abs(x - natural) < 70 && !taken.some((t) => overlaps(box, t));
+        el.style.visibility = free ? "visible" : "hidden";
         el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -50%)`;
+        if (free) taken.push(box);
       }
       const tip = tipRef.current;
       const station = hoveredRef.current
@@ -285,13 +358,20 @@ const WorldPage: React.FC = () => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const key = driveKey(event);
       if (key in DRIVE_KEYS) {
+        // Taking the stick takes the keyboard off whatever button was last
+        // pressed. Otherwise Enter over the next building would press that
+        // button again and send the drone back.
+        const focused = document.activeElement;
+        if (focused instanceof HTMLElement && focused !== document.body && !focused.matches("input, textarea")) {
+          if (focused.matches("button, a")) focused.blur();
+        }
         held.current.add(key);
         steer();
         event.preventDefault();
         return;
       }
       // Enter and Space belong to whatever button has the focus. Only when
-      // none has do they open the building the rover is beside.
+      // none has do they open the building the drone is over.
       const onControl = event.target instanceof HTMLElement && event.target.closest("button, a, input, textarea");
       switch (event.key) {
         case "Escape": showAll(); break;
@@ -330,7 +410,8 @@ const WorldPage: React.FC = () => {
   }, [showAll, step, near, chooseProject]);
 
   const chosenProject = chosen ? PROJECT_BY_ID.get(chosen) : undefined;
-  const hoveredProject = hovered ? PROJECT_BY_ID.get(hovered) : undefined;
+  // The open building needs no tip: its panel is on screen, and the tip would lie on the drone.
+  const hoveredProject = hovered && hovered !== chosen ? PROJECT_BY_ID.get(hovered) : undefined;
   const nearProject = near && near !== chosen ? PROJECT_BY_ID.get(near) : undefined;
   const districtInView = district ? WORLD.districts.find((d) => d.key === district) : undefined;
 
@@ -366,6 +447,25 @@ const WorldPage: React.FC = () => {
             {d.title}
           </div>
         ))}
+        {/* The project's name over each building. */}
+        {TOUR.map((id) => {
+          const project = PROJECT_BY_ID.get(id);
+          return project ? (
+            <div
+              key={id}
+              data-name={id}
+              ref={(el) => {
+                if (el) names.current.set(id, el);
+                else names.current.delete(id);
+              }}
+              style={{ visibility: "hidden" }}
+              className={`absolute left-0 top-0 hidden whitespace-nowrap rounded-md border bg-ink-2/90 px-1.5 py-0.5 text-[10.5px] font-semibold leading-tight sm:block ${chosen === id ? "border-white/40 text-text" : "border-white/[0.1] text-text-dim"}`}
+            >
+              {project.featured && <span className="mr-1 inline-block h-1 w-1 rounded-full bg-accent-gold align-middle" />}
+              {project.title}
+            </div>
+          ) : null;
+        })}
         <div
           ref={tipRef}
           className={`absolute left-0 top-0 rounded-2xl border border-white/[0.16] bg-ink-2 px-3 py-2 shadow-soft ${hoveredProject ? "" : "invisible"}`}
@@ -382,6 +482,7 @@ const WorldPage: React.FC = () => {
       {/* Who this is. Real text, readable before the world loads. */}
       <header
         ref={identity}
+        data-covers
         className={`absolute left-3 right-3 top-3 z-10 p-4 lg:left-8 lg:right-auto lg:top-8 lg:w-[26rem] lg:p-7 ${PANEL}`}
       >
         <div className="mb-3 flex flex-wrap items-center gap-3">
@@ -450,7 +551,9 @@ const WorldPage: React.FC = () => {
       {/* The chosen project. */}
       {chosenProject && (
         <aside
+          key={chosenProject.id}
           aria-label={chosenProject.title}
+          data-covers
           className={`absolute bottom-3 left-3 right-3 z-20 max-h-[46dvh] overflow-y-auto p-5 lg:bottom-8 lg:left-8 lg:right-auto lg:w-[26rem] lg:p-6 ${PANEL}`}
         >
           {/* The tour sits at the top, so its arrows stay put from one project to the next. */}
@@ -526,6 +629,7 @@ const WorldPage: React.FC = () => {
       {districtInView && !chosenProject && (
         <aside
           aria-label={districtInView.title}
+          data-covers
           className={`absolute bottom-3 left-3 right-3 z-20 max-h-[46dvh] overflow-y-auto p-5 lg:bottom-8 lg:left-8 lg:right-auto lg:w-[26rem] lg:p-6 ${PANEL}`}
         >
           <p className="eyebrow mb-2" style={{ color: districtInView.accent }}>
@@ -550,6 +654,13 @@ const WorldPage: React.FC = () => {
               ) : null;
             })}
           </ul>
+          <button
+            type="button"
+            onClick={showAll}
+            className="mt-4 text-sm font-semibold text-text-dim underline decoration-white/25 underline-offset-4 hover:text-text"
+          >
+            Back to the whole world
+          </button>
         </aside>
       )}
 
@@ -557,6 +668,7 @@ const WorldPage: React.FC = () => {
       {ready && (
         <div
           role="group"
+          data-covers
           aria-label="View"
           className={`absolute left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 px-2 py-1.5 max-lg:bottom-[calc(26dvh+1.25rem)] lg:bottom-8 ${PANEL} !rounded-full ${chosenProject || districtInView ? "max-lg:hidden" : ""}`}
         >
@@ -574,7 +686,7 @@ const WorldPage: React.FC = () => {
             <span aria-hidden="true">−</span>
           </button>
           <p className="hidden pl-2 pr-3 text-[11px] text-text-dim xl:block">
-            Arrows or W A S D drive. Drag to turn. Scroll to zoom.
+            Arrows or W A S D fly. Drag to turn. Scroll to zoom.
           </p>
         </div>
       )}
@@ -583,10 +695,14 @@ const WorldPage: React.FC = () => {
       {nearProject && (
         <p
           role="status"
-          className={`absolute left-1/2 z-10 -translate-x-1/2 px-4 py-2 text-sm text-text max-lg:bottom-[calc(38dvh+5rem)] lg:bottom-24 ${PANEL} !rounded-full`}
+          data-covers
+          className={`absolute left-1/2 z-10 -translate-x-1/2 px-4 py-2 text-sm text-text max-lg:bottom-[calc(26dvh+4.75rem)] lg:bottom-24 ${PANEL} !rounded-full`}
         >
-          <kbd className="mr-2 rounded-md border border-white/[0.2] px-1.5 py-0.5 font-mono text-[11px] text-text-dim">Enter</kbd>
-          Open {nearProject.title}
+          {/* A button, so a finger can do what the Enter key does. */}
+          <button type="button" onClick={() => chooseProject(nearProject.id)} className="flex items-center">
+            <kbd className="mr-2 rounded-md border border-white/[0.2] px-1.5 py-0.5 font-mono text-[11px] text-text-dim max-lg:hidden">Enter</kbd>
+            Open {nearProject.title}
+          </button>
         </p>
       )}
 
@@ -594,6 +710,7 @@ const WorldPage: React.FC = () => {
       {askOpen && (
         <section
           aria-label={`All ${TOUR.length} seen`}
+          data-covers
           className={`absolute left-1/2 top-8 z-30 w-[min(92vw,26rem)] -translate-x-1/2 p-6 ${PANEL}`}
         >
           <p className="eyebrow mb-2 text-accent-gold">All {TOUR.length} seen</p>
@@ -632,10 +749,20 @@ const WorldPage: React.FC = () => {
       {/* The same world as a list. Everything the pointer can reach, the keyboard can. */}
       <nav
         aria-label="Districts and projects"
+        data-covers
         className={`absolute bottom-3 left-3 right-3 z-10 max-h-[26dvh] overflow-y-auto p-4 lg:bottom-8 lg:left-auto lg:right-8 lg:top-8 lg:max-h-none lg:w-[19rem] lg:p-5 ${PANEL} ${chosenProject || districtInView ? "max-lg:hidden" : ""}`}
       >
         <div className="mb-3 flex items-baseline justify-between gap-3">
           <p className="eyebrow">Seen {seen.size} of {TOUR.length}</p>
+          {seen.size === TOUR.length && !askOpen && (
+            <button
+              type="button"
+              onClick={() => setAskOpen(true)}
+              className="text-[11px] font-semibold text-accent-gold underline decoration-white/25 underline-offset-4"
+            >
+              Get in touch
+            </button>
+          )}
           <span className="flex items-center gap-3">
             {seen.size > 0 && (
               <button

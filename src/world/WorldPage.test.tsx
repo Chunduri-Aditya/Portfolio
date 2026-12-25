@@ -129,6 +129,14 @@ describe("the world page", () => {
     expect(document.body.textContent).not.toMatch(/SHIPPED|PROTOTYPE|Shipped:|Prototype:/);
   });
 
+  test("every building carries its project's name in the picture", () => {
+    const { container } = open("/");
+
+    const names = [...container.querySelectorAll("[data-name]")].map((el) => el.textContent);
+    expect(names).toHaveLength(PROJECTS.projects.length);
+    for (const project of PROJECTS.projects) expect(names).toContain(project.title);
+  });
+
   test("ChatDB keeps its team note where it is listed", () => {
     open("/");
 
@@ -142,6 +150,18 @@ describe("the world page", () => {
     const identity = screen.getByRole("banner");
     expect(identity).toHaveTextContent("I break AI agents on purpose so they fail in my lab, not in production.");
     expect(identity).toHaveTextContent(HERO.method);
+  });
+
+  test("a district's panel offers the way back to the whole world", async () => {
+    const district = WORLD.districts[1];
+    open("/");
+    const list = screen.getByRole("navigation", { name: /districts and projects/i });
+    await userEvent.click(within(list).getByRole("button", { name: new RegExp(district.title, "i") }));
+
+    const panel = screen.getByRole("complementary", { name: district.title });
+    await userEvent.click(within(panel).getByRole("button", { name: /back to the whole world/i }));
+
+    expect(screen.queryByRole("complementary", { name: district.title })).toBeNull();
   });
 
   test("choosing a district sends the camera there", async () => {
@@ -210,14 +230,14 @@ describe("the game", () => {
   const list = () => screen.getByRole("navigation", { name: /districts and projects/i });
   const pick = (id: string) =>
     userEvent.click(within(list()).getByRole("button", { name: new RegExp(`^${titleOf(id)}\\b`, "i") }));
-  /** Open a building from the list, then let the rover get there. */
+  /** Open a building from the list, then let the drone get there. */
   const visit = async (id: string) => {
     await pick(id);
     const scene = await sceneCallbacks();
     act(() => scene.onNear(id));
   };
 
-  test("opening a building from the list does not count until the rover arrives", async () => {
+  test("opening a building from the list does not count until the drone arrives", async () => {
     open("/");
     await pick(order[3]);
     expect(within(list()).getByText(`Seen 0 of ${order.length}`)).toBeInTheDocument();
@@ -228,7 +248,7 @@ describe("the game", () => {
     expect(within(list()).getByText(`Seen 1 of ${order.length}`)).toBeInTheDocument();
   });
 
-  test("driving past a building without opening it does not count", async () => {
+  test("flying past a building without opening it does not count", async () => {
     open("/");
     const scene = await sceneCallbacks();
 
@@ -298,7 +318,45 @@ describe("the game", () => {
     expect(screen.getByRole("complementary", { name: titleOf(order[7]) })).toBeInTheDocument();
   });
 
-  test("arrow keys and W A S D drive the rover, and letting go stops it", async () => {
+  test("after a click in the list, flying on and pressing Enter opens the building the drone is over", async () => {
+    // Found by a tester: the clicked list button kept the keyboard, so Enter
+    // pressed it again and sent the drone back.
+    const user = userEvent.setup();
+    open("/");
+    const scene = await sceneCallbacks();
+    await user.click(within(list()).getByRole("button", { name: new RegExp(`^${titleOf(order[6])}\\b`, "i") }));
+
+    await user.keyboard("{ArrowUp>}{/ArrowUp}");
+    act(() => scene.onNear(order[9]));
+    await user.keyboard("{Enter}");
+
+    expect(screen.getByRole("complementary", { name: titleOf(order[9]) })).toBeInTheDocument();
+  });
+
+  test("the prompt over a building can be pressed, for a visitor with no Enter key", async () => {
+    open("/");
+    const scene = await sceneCallbacks();
+    act(() => scene.onNear(order[4]));
+
+    await userEvent.click(within(screen.getByRole("status")).getByRole("button", { name: new RegExp(titleOf(order[4])) }));
+
+    expect(screen.getByRole("complementary", { name: titleOf(order[4]) })).toBeInTheDocument();
+  });
+
+  test("with all 18 seen, the ask can be closed and brought back", async () => {
+    localStorage.setItem("portfolio.world.seen", JSON.stringify(order));
+    open("/");
+    expect(screen.queryByRole("region", { name: /all .* seen/i })).toBeNull();
+
+    await userEvent.click(within(list()).getByRole("button", { name: /get in touch/i }));
+    const ask = screen.getByRole("region", { name: /all .* seen/i });
+    expect(within(ask).getByRole("link", { name: /email/i })).toBeInTheDocument();
+
+    await userEvent.click(within(ask).getByRole("button", { name: /keep looking/i }));
+    expect(within(list()).getByRole("button", { name: /get in touch/i })).toBeInTheDocument();
+  });
+
+  test("arrow keys and W A S D fly the drone, and letting go stops it", async () => {
     // One keyboard for the whole test, so a key held in one step is still held in the next.
     const user = userEvent.setup();
     open("/");

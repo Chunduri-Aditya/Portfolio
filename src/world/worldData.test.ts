@@ -37,4 +37,10 @@ describe("world data", () => {
       }
     }
   });
+
+  test("the drone waits over the ground of the world", () => {
+    const [x, , z] = WORLD.drone.start;
+    expect(WORLD.walk.some((r) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1)).toBe(true);
+    expect(WORLD.drone.middle).toBeGreaterThan(0);
+  });
 });

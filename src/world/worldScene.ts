@@ -1,7 +1,9 @@
 import {
   BoxGeometry,
   CircleGeometry,
+  CylinderGeometry,
   DoubleSide,
+  GreaterDepth,
   Group,
   Mesh,
   MeshBasicMaterial,
@@ -17,7 +19,6 @@ import {
 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
-import { roverMap } from "./roverMap";
 import type { District, Station, Vec3, WorldData } from "./worldData";
 
 /**
@@ -29,11 +30,13 @@ import type { District, Station, Vec3, WorldData } from "./worldData";
  * like the Blender render, and it is why the world can be turned to any side
  * without a new render.
  *
- * The visitor drives a rover through it (roverMap.ts knows where it may go).
+ * The visitor flies a drone over it. It keeps itself clear of whatever is
+ * under and ahead of it, low over open ground and up over a building, so
+ * nothing is in its way but the edge of the world.
  *
  * Nothing here moves on its own. Every motion answers something the visitor
- * did: they hold a key and the rover drives, they pick a building and it goes
- * there, they drag and the world turns, they scroll and it zooms, they point
+ * did: they hold a key and the drone flies, they pick a building and it goes
+ * there and comes down over it, they drag and the world turns, they scroll and it zooms, they point
  * at a station and it lifts, they reach a district and its working part runs.
  * When they stop, the canvas is still and no frames are drawn.
  */
@@ -49,10 +52,10 @@ export interface WorldHandlers {
   onHover(projectId: string | null): void;
   onPickStation(projectId: string): void;
   onPickDistrict(key: string): void;
-  /** The rover pulled up beside this building, or left it. */
+  /** The drone is over this building, or left it. */
   onNear(projectId: string | null): void;
   /** Called after every drawn frame, so labels on the page can follow the camera. */
-  onView(toScreen: (point: Vec3) => { x: number; y: number }): void;
+  onView(toScreen: (point: Vec3) => { x: number; y: number }, drone: Vec3): void;
 }
 
 export interface WorldOptions {
@@ -66,9 +69,9 @@ export interface WorldOptions {
 export interface WorldHandle {
   showAll(): void;
   showDistrict(key: string): void;
-  /** Send the rover to this building, with the camera following it. */
+  /** Send the drone to this building, with the camera following it. */
   showStation(projectId: string): void;
-  /** Steer the rover: steps right and up on the screen, each -1, 0 or 1. Zero stops it. */
+  /** Steer the drone: steps right and up on the screen, each -1, 0 or 1. Zero stops it. */
   drive(right: number, up: number): void;
   /** Mark these buildings on the ground as already seen. */
   setSeen(projectIds: string[]): void;
@@ -85,17 +88,28 @@ export interface WorldHandle {
 
 const GLIDE_MS = 900;
 const CAMERA_DISTANCE = 120;
-/** World units of height on screen while the camera follows the rover. */
+/** World units of height on screen while the camera follows the drone. */
 const FOLLOW_VIEW = 16;
 /** World units a second: under the visitor's hand, and the least when sent somewhere. */
-const DRIVE_SPEED = 7.5;
-const SEND_SPEED = 8;
-/** A trip the rover is sent on takes no longer than this, however far. */
+const FLY_SPEED = 8.5;
+const SEND_SPEED = 9;
+/** A trip the drone is sent on takes no longer than this, however far. */
 const SEND_SECONDS = 1.6;
-/** How close to a building's middle counts as beside it. */
-const BESIDE = 1.9;
-/** Top of the plates, where the wheels stand. */
+/** How close to a building's middle, seen from above, counts as over it. */
+const OVER = 1.6;
+/** How far the drone keeps above whatever is under it: in flight, and once it has stopped. */
+const CLEAR = 1.0;
+const CLEAR_AT_REST = 0.55;
+/** How far ahead it looks for something to rise over, in world units. */
+const LOOK_AHEAD = [0.9, 1.8, 2.7, 3.6];
+/** How far past the plates and bridges the drone may fly. */
+const MARGIN = 0.8;
+/** Top of the plates, where the drone's shadow lies. */
 const GROUND = 0.56;
+/** Radians a second that a rotor turns while the drone moves. */
+const ROTOR_SPEED = 38;
+/** How far the drone leans into its flight, in radians. */
+const LEAN = 0.16;
 /** The closest a visitor can zoom, in world units of height on screen. */
 const CLOSEST_VIEW = 7;
 /** Tallest thing in a district, for framing. */
@@ -117,7 +131,7 @@ interface View {
   scale: number;
 }
 
-type Focus = { kind: "all" } | { kind: "district"; key: string } | { kind: "rover" };
+type Focus = { kind: "all" } | { kind: "district"; key: string } | { kind: "drone" };
 
 export async function startWorld(
   canvas: HTMLCanvasElement,
@@ -152,33 +166,106 @@ export async function startWorld(
   });
   scene.add(gltf.scene);
 
-  // --- the rover ---------------------------------------------------------------
+  // --- the drone ---------------------------------------------------------------
 
-  const map = roverMap(data);
-  const rover = new Group();
-  const roverBody = gltf.scene.getObjectByName("rover");
-  if (roverBody) {
-    // Blender built it far off to the side, clear of shadows. Here it rides in a
-    // group that stands on the ground, nose along +X.
-    roverBody.position.set(0, data.rover.lift, 0);
-    rover.add(roverBody);
+  // The drone may fly anywhere over the plates and bridges, and a little past
+  // their edges. Not over the empty corners between the districts: out there
+  // it would leave the world behind and the camera with it.
+  const overWorld = (x: number, z: number) =>
+    data.walk.some((r) => x >= r.x0 - MARGIN && x <= r.x1 + MARGIN && z >= r.z0 - MARGIN && z <= r.z1 + MARGIN);
+
+  // Blender built it far off to the side, clear of shadows, nose along +X. Here
+  // the body and its four rotors ride in one group that the page places, turns
+  // and leans. The rotors keep their places around the body.
+  const drone = new Group();
+  const craft = new Group();
+  drone.add(craft);
+  const droneBody = gltf.scene.getObjectByName("drone");
+  const rotors: Object3D[] = [];
+  if (droneBody) {
+    for (const name of ["a", "b", "c", "d"]) {
+      const rotor = partObjects.get(`ground__rotor-${name}`);
+      if (!rotor) continue;
+      rotor.position.sub(droneBody.position);
+      craft.add(rotor);
+      rotors.push(rotor);
+    }
+    droneBody.position.set(0, 0, 0);
+    craft.add(droneBody);
   }
-  const roverShadow = new Mesh(
-    new CircleGeometry(0.44, 32),
-    new MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32, depthWrite: false }),
+  craft.scale.setScalar(1.3);
+
+  // Behind a tall building the drone would vanish. Where something hides it,
+  // its outline shows through in one flat colour. The outline is drawn after
+  // the world and before the drone itself, and only where the world is nearer.
+  const outline = new MeshBasicMaterial({ color: 0x8fa3b3, depthFunc: GreaterDepth, depthWrite: false });
+  const solid: Mesh[] = [];
+  craft.traverse((part) => {
+    if ((part as Mesh).isMesh) solid.push(part as Mesh);
+  });
+  for (const part of solid) {
+    part.renderOrder = 2;
+    const ghost = new Mesh(part.geometry, outline);
+    ghost.renderOrder = 1;
+    part.add(ghost);
+  }
+
+  // The height of the world under a point, found by looking straight down at
+  // what Blender built. The drone's own parts are no longer in that scene.
+  const probe = new Raycaster();
+  const straightDown = new Vector3(0, -1, 0);
+  const heightAt = (x: number, z: number): number => {
+    probe.set(new Vector3(x, 60, z), straightDown);
+    const hit = probe.intersectObject(gltf.scene, true)[0];
+    return hit ? hit.point.y : GROUND;
+  };
+  /** How high the drone should be at a point: clear of what is under it and, in flight, of what is ahead. */
+  const clearHeight = (x: number, z: number, dirX: number, dirZ: number): number => {
+    let top = heightAt(x, z);
+    // All round, as far out as its rotors reach, so it never rests with one inside a wall.
+    for (const [ox, oz] of [[0.85, 0], [-0.85, 0], [0, 0.85], [0, -0.85], [0.6, 0.6], [-0.6, 0.6], [0.6, -0.6], [-0.6, -0.6]]) {
+      top = Math.max(top, heightAt(x + ox, z + oz));
+    }
+    if (dirX !== 0 || dirZ !== 0) {
+      for (const ahead of LOOK_AHEAD) top = Math.max(top, heightAt(x + dirX * ahead, z + dirZ * ahead));
+    }
+    return top + (dirX !== 0 || dirZ !== 0 ? CLEAR : CLEAR_AT_REST) + data.drone.middle * 1.3;
+  };
+  drone.position.set(data.drone.start[0], 0, data.drone.start[2]);
+  drone.position.y = clearHeight(drone.position.x, drone.position.z, 0, 0);
+  scene.add(drone);
+  // Its shadow lies on whatever is under it, and a thin line joins the two.
+  // In a picture with no perspective that is what shows where the drone is.
+  const droneShadow = new Mesh(
+    new CircleGeometry(0.5, 32),
+    new MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3, depthWrite: false }),
   );
-  roverShadow.rotation.x = -Math.PI / 2;
-  roverShadow.position.y = 0.012;
-  rover.add(roverShadow);
-  rover.position.set(data.rover.start[0], GROUND, data.rover.start[2]);
-  scene.add(rover);
+  droneShadow.rotation.x = -Math.PI / 2;
+  scene.add(droneShadow);
+  const plumb = new Mesh(
+    new CylinderGeometry(0.014, 0.014, 1, 8),
+    new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4, depthWrite: false }),
+  );
+  scene.add(plumb);
+  const placeShadow = () => {
+    const under = heightAt(drone.position.x, drone.position.z);
+    droneShadow.position.set(drone.position.x, under + 0.02, drone.position.z);
+    const drop = Math.max(drone.position.y - under, 0.01);
+    plumb.scale.y = drop;
+    plumb.position.set(drone.position.x, under + drop / 2, drone.position.z);
+  };
+  placeShadow();
   let heading = Math.PI / 2;            // nose toward the back of the world, away from the viewer
-  rover.rotation.y = heading;
+  drone.rotation.y = heading;
+  let lean = 0;
+  /** The height it is heading for, and whether it was flying a frame ago. */
+  let settlingTo: number | null = null;
+  let wasFlying = false;
   /** Where the visitor is steering, on the screen: right and up. */
   const steer = { x: 0, y: 0 };
-  /** Points still to drive through when the rover was sent somewhere. */
-  let route: { x: number; z: number }[] = [];
-  let routeSpeed = SEND_SPEED;
+  /** Where the drone was sent, if anywhere. It flies there in a straight line. */
+  let trip: { x: number; z: number } | null = null;
+  let tripSpeed = SEND_SPEED;
   let beside: string | null = null;
 
   // --- camera: a fixed height above the ground, any side ----------------------
@@ -286,17 +373,17 @@ export async function startWorld(
   };
 
   let focus: Focus = { kind: "all" };
-  const roverDistrict = () => {
-    const { x, z } = rover.position;
+  const droneDistrict = () => {
+    const { x, z } = drone.position;
     for (const d of data.districts) {
       if (Math.abs(x - d.at[0]) <= d.size / 2 && Math.abs(z - d.at[2]) <= d.size / 2) return d.key;
     }
     return null;
   };
-  /** The district the visitor is at: where they sent the camera, or where they drove. */
+  /** The district the visitor is at: where they sent the camera, or where they flew. */
   const focusDistrict = () => {
     if (focus.kind === "district") return focus.key;
-    if (focus.kind === "rover") return roverDistrict();
+    if (focus.kind === "drone") return droneDistrict();
     return null;
   };
 
@@ -305,7 +392,7 @@ export async function startWorld(
       const district = data.districts.find((d) => d.key === target.key);
       if (district) return fit(corners(district), 1.25);
     }
-    if (target.kind === "rover") return fit([rover.position.clone().setY(1)], 1, FOLLOW_VIEW);
+    if (target.kind === "drone") return fit([drone.position.clone().setY(1)], 1, FOLLOW_VIEW);
     return fit(data.districts.flatMap(corners), 1.08);
   };
 
@@ -412,58 +499,54 @@ export async function startWorld(
     if (delta > Math.PI) delta -= Math.PI * 2;
     if (delta < -Math.PI) delta += Math.PI * 2;
     heading += options.reduceMotion ? delta : delta * (1 - Math.exp(-dt * 14));
-    rover.rotation.y = heading;
+    drone.rotation.y = heading;
   };
 
-  /** Move the rover: under the visitor's keys, or along the route it was sent on. */
-  const driveRover = (dt: number): boolean => {
-    let moved = false;
-    const { x, z } = rover.position;
+  /** Fly the drone: under the visitor's keys, or to where it was sent. */
+  const flyDrone = (dt: number): boolean => {
+    let flying = false;
+    /** The way it is going, on the ground. */
+    let goX = 0;
+    let goZ = 0;
 
     if (steer.x !== 0 || steer.y !== 0) {
-      route = [];
+      trip = null;
       // "Up" on the screen is away from the viewer along the ground.
       const ahead = new Vector3(up.x, 0, up.z).normalize();
       const dir = new Vector3().addScaledVector(right, steer.x).addScaledVector(ahead, steer.y).setY(0).normalize();
-      const step = DRIVE_SPEED * dt;
-      // Each axis on its own, so the rover slides along a wall and does not stick to it.
-      if (map.open(x + dir.x * step, z)) rover.position.x = x + dir.x * step;
-      if (map.open(rover.position.x, z + dir.z * step)) rover.position.z = z + dir.z * step;
+      const step = FLY_SPEED * dt;
+      // Each axis on its own, so it slides along the edge of the world and does not stick to it.
+      if (overWorld(drone.position.x + dir.x * step, drone.position.z)) drone.position.x += dir.x * step;
+      if (overWorld(drone.position.x, drone.position.z + dir.z * step)) drone.position.z += dir.z * step;
       face(Math.atan2(-dir.z, dir.x), dt);
-      moved = true;
-    } else if (route.length > 0) {
-      if (options.reduceMotion) {
-        const end = route[route.length - 1];
-        rover.position.set(end.x, GROUND, end.z);
-        route = [];
+      goX = dir.x;
+      goZ = dir.z;
+      flying = true;
+    } else if (trip) {
+      const dx = trip.x - drone.position.x;
+      const dz = trip.z - drone.position.z;
+      const distance = Math.hypot(dx, dz);
+      const step = tripSpeed * dt;
+      if (options.reduceMotion || distance <= step) {
+        drone.position.x = trip.x;
+        drone.position.z = trip.z;
+        trip = null;
       } else {
-        let left = routeSpeed * dt;
-        while (left > 0 && route.length > 0) {
-          const next = route[0];
-          const dx = next.x - rover.position.x;
-          const dz = next.z - rover.position.z;
-          const distance = Math.hypot(dx, dz);
-          if (distance <= left) {
-            rover.position.set(next.x, GROUND, next.z);
-            route.shift();
-            left -= distance;
-          } else {
-            rover.position.x += (dx / distance) * left;
-            rover.position.z += (dz / distance) * left;
-            face(Math.atan2(-dz, dx), dt);
-            left = 0;
-          }
-        }
+        drone.position.x += (dx / distance) * step;
+        drone.position.z += (dz / distance) * step;
+        face(Math.atan2(-dz, dx), dt);
+        goX = dx / distance;
+        goZ = dz / distance;
       }
-      moved = true;
+      flying = true;
     }
 
-    if (moved) {
-      // Which building is the rover beside, if any?
+    if (flying) {
+      // Which building is the drone over, if any?
       let nearest: string | null = null;
-      let best = BESIDE;
+      let best = OVER;
       for (const [id, entry] of stations) {
-        const d = Math.hypot(entry.station.at[0] - rover.position.x, entry.station.at[2] - rover.position.z);
+        const d = Math.hypot(entry.station.at[0] - drone.position.x, entry.station.at[2] - drone.position.z);
         if (d < best) {
           best = d;
           nearest = id;
@@ -474,12 +557,30 @@ export async function startWorld(
         handlers.onNear(beside);
       }
     }
-    return steer.x !== 0 || steer.y !== 0 || route.length > 0;
+
+    // It rises quickly over what is ahead and comes down gently behind it. Once
+    // it has stopped, it settles just above whatever is under it. The height is
+    // looked up only while something changes, so a still drone costs nothing.
+    if (flying || settlingTo === null) settlingTo = clearHeight(drone.position.x, drone.position.z, goX, goZ);
+    if (!flying && wasFlying) settlingTo = clearHeight(drone.position.x, drone.position.z, 0, 0);
+    wasFlying = flying;
+    let settling: boolean;
+    [drone.position.y, settling] = approach(drone.position.y, settlingTo, dt, settlingTo > drone.position.y ? 14 : 4);
+    let leaning: boolean;
+    [lean, leaning] = approach(lean, flying ? 1 : 0, dt, 8);
+    craft.rotation.z = -LEAN * lean;
+
+    const moving = flying || settling || leaning;
+    if (moving) placeShadow();
+    if (moving && !options.reduceMotion) {
+      for (const rotor of rotors) rotor.rotation.y += ROTOR_SPEED * dt;
+    }
+    return moving;
   };
 
   /** Advance everything that reacts. Returns true while something is still moving. */
   const react = (dt: number): boolean => {
-    let moving = driveRover(dt);
+    let moving = flyDrone(dt);
     let step: boolean;
 
     for (const [id, entry] of stationObjects) {
@@ -568,10 +669,10 @@ export async function startWorld(
 
     again = react(dt) || again;
 
-    // While the visitor is with the rover, the camera keeps it in the middle
+    // While the visitor is with the drone, the camera keeps the ground under it in the middle
     // of the free part of the screen. Only the place follows; the zoom is theirs.
-    if (focus.kind === "rover" && !glide) {
-      const want = fit([rover.position.clone().setY(1)], 1, view.scale * Math.max(size().height - options.insets().top - options.insets().bottom, 120));
+    if (focus.kind === "drone" && !glide) {
+      const want = fit([drone.position.clone().setY(1)], 1, view.scale * Math.max(size().height - options.insets().top - options.insets().bottom, 120));
       const gap = want.centre.clone().sub(view.centre);
       gap.addScaledVector(toCamera, -gap.dot(toCamera));          // distance along the view line means nothing
       if (gap.length() > 0.004) {
@@ -582,7 +683,7 @@ export async function startWorld(
 
     apply();
     renderer.render(scene, camera);
-    handlers.onView(toScreen);
+    handlers.onView(toScreen, [drone.position.x, drone.position.y, drone.position.z]);
     if (again) request();
     else last = 0;
   };
@@ -734,21 +835,21 @@ export async function startWorld(
     showStation: (id) => {
       const entry = stations.get(id);
       if (!entry) return;
-      route = map.route(rover.position.x, rover.position.z, entry.station.at[0], entry.station.at[2]);
-      let length = 0;
-      let from = { x: rover.position.x, z: rover.position.z };
-      for (const point of route) {
-        length += Math.hypot(point.x - from.x, point.z - from.z);
-        from = point;
-      }
-      routeSpeed = Math.max(SEND_SPEED, length / SEND_SECONDS);
-      if (focus.kind !== "rover") go({ kind: "rover" });
+      trip = { x: entry.station.at[0], z: entry.station.at[2] };
+      // A building in the far corner of its plate stands behind the landmark.
+      // The world turns a quarter so that the visitor sees what they opened.
+      const fromMiddle = new Vector3(trip.x - entry.district.at[0], 0, trip.z - entry.district.at[2]).normalize();
+      const away = new Vector3(up.x, 0, up.z).normalize();
+      if (fromMiddle.dot(away) > 0.7) azimuthGoal += Math.PI / 2;
+      const length = Math.hypot(trip.x - drone.position.x, trip.z - drone.position.z);
+      tripSpeed = Math.max(SEND_SPEED, length / SEND_SECONDS);
+      if (focus.kind !== "drone") go({ kind: "drone" });
       else request();
     },
     drive: (x, y) => {
       steer.x = x;
       steer.y = y;
-      if ((x !== 0 || y !== 0) && focus.kind !== "rover") go({ kind: "rover" });
+      if ((x !== 0 || y !== 0) && focus.kind !== "drone") go({ kind: "drone" });
       else request();
     },
     setSeen: (ids) => {

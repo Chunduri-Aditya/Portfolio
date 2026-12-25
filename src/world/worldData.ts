@@ -31,21 +31,17 @@ export interface District {
   stations: Station[];
 }
 
-/** A patch of ground: a box by its edges, or a circle. */
-export type Footprint = { x0: number; x1: number; z0: number; z1: number } | { x: number; z: number; r: number };
 
 export interface WorldData {
   camera: { direction: Vec3; target: Vec3; span: number };
   districts: District[];
-  /** Ground the rover can drive on: the plates and the bridges. */
+  /** The ground of the world: the plates and the bridges. The drone flies over these and a little past them. */
   walk: { x0: number; x1: number; z0: number; z1: number }[];
-  /** What stands on that ground and cannot be driven through. */
-  blocks: Footprint[];
-  rover: {
-    /** Where the rover waits when the page opens. */
+  drone: {
+    /** The point on the ground the drone waits over when the page opens. */
     start: Vec3;
-    /** Height of the rover's middle above the ground it stands on. */
-    lift: number;
+    /** Height of the drone's own middle above its skids. */
+    middle: number;
   };
 }
 
