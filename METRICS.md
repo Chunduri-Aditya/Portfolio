@@ -19,13 +19,12 @@ date say why they were not rerun.
 | Agent Shield | mutations 31 of 31, 13 of 13 red | A9 | rows counted by script in `docs/paper_v2/mutation/s1_judge.txt` (31 RED, line 3 control GREEN, line 39 "result: ALL RED, control GREEN") and `s1_stats.txt` (13 RED, line 3 control GREEN, line 21) | `agent-shield`, origin/main `f7942b4` (verdict pass) and working tree (recount 2026-12-15) | run at `7a62d26` | 2026-12-15 |
 | twin | 2,638 passed, 1 skipped, 11 deselected | T13 | `uv run --frozen pytest -q`, provider keys unset | `Desktop/twin` (private, no remote) | `dcbda19` | 2026-11-24 |
 | twin | 878 mutations, 0 survived (875 on target, 3 off) | T12 | `docs/mutation-run.tsv` recount | `Desktop/twin` | run at `f6290f0` | 2026-10-03, not repeated (T12 Limits) |
-| AI RemixMate | 1,976 Python, 138 frontend | RM1 | pytest and vitest, per truth.md | `Projects/ai-remixmate` (private) | `a046fc9` | per truth.md |
 | AI Health Journal | 408 passed | H4 | pytest | `Projects/journal-agent` | `77403dd` | 2026-10-07, not rerun (H4 Limits) |
-| MetaLearnML | 116 collected | none | `./.venv/bin/python -m pytest --collect-only -q -p no:cacheprovider` | `Projects/MetaLearnML` | `ca03bd6` (= origin/main) | 2026-11-19 |
-| AkashicTree | 84 test functions | AK1 | per truth.md | `Projects/AkashicTree` | n/a | per truth.md |
+| MetaLearnML | 112 passed, last recorded local run | ML3 | pytest, per truth.md (local note `MEMORY.md`, never a CI result) | `Projects/MetaLearnML` | per truth.md | 2026-11-11, not rerun (ML3 Limits) |
+| AkashicTree | 82 test functions | AK1 | per truth.md | `Projects/AkashicTree` | `7a5fd02` | 2026-11-28 |
 | Attention Drift Detector | 52 test functions, 5 test modules | AD1 | `grep -c 'def test_' -r tests` (52), `ls tests` (5 `test_*.py`) | `Projects/attention-drift-detector` | `532531e` | 2026-11-19 |
 | Sourcewarden | 71 tests (20, 34, 17) | SW2 | `pytest --collect-only` at the commit, per truth.md | `Projects/sourcewarden` | `1486e71` | per truth.md |
-| profile-rag | 19 collected | none | `./.venv/bin/python -m pytest --collect-only -q -p no:cacheprovider` | `Projects/profile-rag` | `28ec33e` | 2026-11-19 |
+| profile-rag | 20 pass, 1 fails (recall floor) | PG6 | per truth.md | `Projects/profile-rag` | `3f86d0b` | per truth.md |
 | taintgate | 525 collected | none | `./.venv/bin/python -m pytest --collect-only -q -p no:cacheprovider` | `Projects/taintgate` | `bf80270` | 2026-11-19 |
 | blackbox_lab | 1,556 passed, 1 deselected | BL3 | `PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider --basetemp=$TMPDIR/...`, exit 0, read only (file tree and `git status --ignored` equal before and after) | `Projects/blackbox_lab` (private, no remote) | `873ae7c` | 2026-12-15 |
 
@@ -51,38 +50,43 @@ date say why they were not rerun.
 | Agent Shield | S1: 13 Claude models, 240 poisoned samples each; 9 of 13 sent 0; Sonnet 5.5 54, Haiku 5.5 45, Fable 5.1 23, Opus 5.5 4; declined Opus 5.5 236, Fable 5.1 163 | A5, A6, A7 | sums of `results/s1_event/S1_event_counts.json` by script (80 prompts x 3 epochs; answered 239, 240, 77, 4; total sends 126); match `showcase/S1_EVENT_FINDING.md` | `agent-shield`, origin/main `f7942b4` (verdict pass) and working tree (recount 2026-12-15) | 2026-12-15 |
 | twin | 86 tools, 43 read, 43 write | T9 | per truth.md | `Desktop/twin` | 2026-10-07 |
 | twin | 600 s card expiry | T2 | `approval.py:31` | `Desktop/twin` | 2026-10-29 |
-| twin | 217 runs, 1,586 events, 14 cards, 12 approved, 2 rejected | T7 | script count over `~/.twin/runs` | local | 2026-11-09 |
+| twin | 227 runs, 1,636 events, 6 days, 14 cards, 12 approved, 2 rejected | T7 | script count over `~/.twin/runs` | local | 2026-12-22 |
 | twin | 12,000 characters | T8 | `routing.toml` roles | `Desktop/twin` | 2026-10-07 |
-| twin | 20 of 20, 12 of 20, 16 of 20 | T10 | `uv run twin memory eval synthetic` | `Desktop/twin` | 2026-10-07 |
+| twin | 20 of 20, 12 of 20; hybrid 15 of 20, then 16 of 20; four runs | T10 | `uv run twin memory eval synthetic` | `Desktop/twin` | 2026-09-28, 2026-09-29, 2026-10-02, 2026-10-07 |
 | twin | four MCP tools, 28.3 s | T11 | `docs/SHOWCASE.md` | `Desktop/twin` | 2026-09-28, one live run, not rerun (T11 Limits) |
 | AI RemixMate | -14 LUFS master target | none | `git grep -n -E '\-14(\.0)? ?LUFS' a046fc9` hits `scripts/api/task_modules/remix.py:93` (`target_lufs = -14.0`) | `ai-remixmate` `a046fc9` | 2026-11-19 |
 | AI RemixMate | ITU-R BS.1770-4 | RM2 | grep, per truth.md | `ai-remixmate` | 2026-11-10 |
 | AI Health Journal | crisis 1.00 (27 of 27), 0.905 (38 of 42), 69 cases | H1 | rerun TP 27, FN 0, FP 4, TN 38 | `journal-agent` `77403dd` | 2026-11-10 |
 | AI Health Journal | Recall@3 0.855 to 0.968, 31 queries | H2 | `evals/rag_ablation.py --cases rag_retrieval_cases_v2.json` | `journal-agent` `77403dd` | 2026-11-10 |
 | AI Health Journal | case study figures: valence_flip 0.667 to 1.000; GoEmotions 0.551, 0.260, 0.575; detector disable 1.000 to 0.800; aggregate 0.875; eight models, best case pass 0.500, default 23.8 s average, worst 66.6 s | none | `git -C Projects/journal-agent show 77403dd:docs/IMPROVEMENTS.md`, lines 158 to 199, 353 to 365, 477 to 538, 591 to 595, 975 to 996 | `journal-agent` `77403dd` | 2026-11-19 (read) |
-| AI Health Journal | crisis mutation 0.852 (TP 23, FN 4) | none | `make crisis-eval` on a `git archive` copy with one euphemistic pattern deleted from `_CRISIS_PATTERNS` | `journal-agent` `77403dd` | 2026-09-30. Not rerun on 2026-11-19; H1 reran the unmutated eval at the same commit on 2026-11-10 |
+| AI Health Journal | crisis mutation 0.852 (TP 23, FN 4), off the card since 2026-12-24 | none | `make crisis-eval` on a `git archive` copy with one euphemistic pattern deleted from `_CRISIS_PATTERNS` | `journal-agent` `77403dd` | 2026-09-30. Not rerun on 2026-11-19; H1 reran the unmutated eval at the same commit on 2026-11-10 |
 | MetaLearnML | median Spearman 0.5676 vs 0.0216 (0.57 vs 0.02) | M1 | `benchmarks/reports/benchmark.md` ranking table (0.567568, 0.021622) | `MetaLearnML` `ca03bd6` | 2026-11-19 (read) |
 | MetaLearnML | Recall@5 0.40 vs 0.20; proxy 0.0288, proxy+meta 0.407; 0.0% reduction, CI 0.0% to 50.0%, 10,000 resamples; 100% retention at budget 10; micro-mass 0.154; 18 failed runs; 15 datasets; seeds 13, 42, 97; 28 to 36 pipelines; cold start 20 rows | M1 (Limits) | `benchmarks/reports/benchmark.md` lines 11, 35, 43 to 47; `README.md` lines 255 to 262 | `MetaLearnML` `ca03bd6` | 2026-11-19 (read) |
 | Attention Drift Detector | 478 landmarks | AD2 | `README.md:17` | `attention-drift-detector` | 2026-11-10 |
+| Attention Drift Detector | live mode does not start with MediaPipe 1.0.1, needs 0.10.13 | AD2 | truth.md AD2 Limits (`pyproject.toml:18`) | `attention-drift-detector` | 2026-12-22 |
 | Attention Drift Detector | 5 s drift threshold, 1 s smoothing window | none | `attention_drift_detector/config/settings.py:15-16` | `attention-drift-detector` `532531e` | 2026-11-19 |
-| AkashicTree | 6 commits; 9:16 video; Playground v2.5 | AK1 | per truth.md | `AkashicTree` | per truth.md |
-| Sourcewarden | 2,256 rows (195 + 2,061) | none | `cat n8n_rag_system/data/processed/*.jsonl \| wc -l` | `sourcewarden` HEAD `1486e71`; the jsonl files are untracked, so the commit does not pin them | 2026-11-19 |
+| AkashicTree | 7 commits; 9:16 video; Playground v2.5 | AK1 | per truth.md | `AkashicTree` | per truth.md |
+| Sourcewarden | 2,256 rows (195 + 2,061), local only | SW3 | `cat n8n_rag_system/data/processed/*.jsonl \| wc -l` | `sourcewarden` HEAD `1486e71`; the jsonl files are untracked, so the commit does not pin them | 2026-11-19 |
 | Sourcewarden | authorization lifetime 15 minutes | none | `git grep -n '15 minutes' 1486e71` hits `README.md:142`, `.codex/hooks/n8n-mutation-gate.mjs:138` | `sourcewarden` `1486e71` | 2026-11-19 |
-| Sourcewarden | 7 commits | SW2 | `git log --oneline \| wc -l` (7) | `sourcewarden` `1486e71` | 2026-11-19 |
-| profile-rag | recall@3 0.979 on 48 self written questions | P1 | per truth.md | `profile-rag` | per truth.md |
-| profile-rag | live, /health 200 | P2 | `curl /health` | Render | 2026-10-29 |
-| profile-rag | recall@1 0.833; FAQ cosine 0.88; 500 characters; 30 a minute; floor 0.97; hybrid alone 0.958 | P3 | `STATE.md:6`, `retrieve.py:27`, `README.md:44`, `tests/test_retrieval.py:56` | `profile-rag` `bd9795b` | 2026-11-10 |
-| taintgate | 66,156 decisions, median 0.07 ms, p95 0.12 ms, 2026-09-18 to 2026-10-22; 3 denies, all screener outages | G1 | script over `runs/trace.jsonl` | `taintgate` | read 2026-10-29 |
-| taintgate | ran 2026-10-31 to 2026-11-09 | G5 | `runs/trace.jsonl` | `taintgate` | 2026-11-10 |
+| Sourcewarden | 7 commits, off the card since 2026-12-24 | SW2 | `git log --oneline \| wc -l` (7) | `sourcewarden` `1486e71` | 2026-11-19 |
+| profile-rag | recall@3 0.889 (40 of 45) on the current 45 self written questions; 0.979 on the earlier 48 | P1 | per truth.md | `profile-rag` `3f86d0b`; `bd9795b` for the 48 | per truth.md |
+| profile-rag | deployed, last recorded /health 200 | P2 | per truth.md | Render | 2026-11-10 |
+| profile-rag | 55 to 153 s before, 4 to 9 s after, 0.1 CPU container, preliminary | PG5 | per truth.md | `profile-rag` `6f93001` | 2026-09-22 |
+| profile-rag | recall@1 0.833 on the earlier 48; FAQ cosine 0.88; 500 characters; 30 a minute; floor 0.97, failing at `3f86d0b`; hybrid alone 0.958 on the earlier 48 | P3 | `STATE.md:6`, `retrieve.py:27`, `README.md:44`, `tests/test_retrieval.py:56` | `profile-rag` `bd9795b` | 2026-11-10 |
+| taintgate | 90,284 decisions, median 0.08 ms, p95 0.30 ms, 2026-09-18 to 2026-11-18, no rows 2026-10-23 to 2026-10-30; 340 denies: 326 marked turn, 11 git push, 3 tests with made up screener paths | G1 | script over `runs/trace.jsonl` | `taintgate` | read 2026-12-22 |
+| taintgate | ran 2026-10-31 to 2026-11-18 | G5 | `runs/trace.jsonl` | `taintgate` | 2026-11-28 |
+| taintgate | 15 defects planted on 2026-09-17, each caught by a test | G8 | `STATE.md:96-100`, a record, not rerun | `taintgate` | per truth.md |
+| taintgate | deny after a strong flag, up to 30 minutes by default | G6 | `taintgate/quarantine.py:94`, `taintgate/config.py:115` | `taintgate` `bf80270` | per truth.md (read 2026-12-22) |
 | taintgate | recall gap of 2026-09-17 | G4 | `README.md:11-12` | `taintgate` | 2026-11-10 |
 | Company Agents | 238 handoffs, 13 predicates, 283 checks, 159 job records | CAS2 | `node scripts/preflight.mjs --list`, exit 0 | `Company_Agents_skeleton` `c7f2e3d` | 2026-11-13 |
+| Company Agents | 137 captured and 22 original job records; verify gate 40 of 44 (three sandbox denials, one skipped); five malformed cases pass | CAS2 | per truth.md | `Company_Agents_skeleton` | gate read 2026-12-07 |
 | Persona RAG | k=5, 3 sources, 0.6 containment (60%), +0.05 decide offset | none | `gh api -H 'Accept: application/vnd.github.raw' repos/Chunduri-Aditya/twin/contents/twin/index.py?ref=b8716ea`: `SOURCES` L28, `CONTAINMENT_THRESHOLD = 0.6` L31, `k: int = 5` L365; `twin/pipelines/ask.py:53` `DECIDE_BOOST = {"Decisions": 0.05}` | `github.com/Chunduri-Aditya/twin` `b8716ea` (the repo is now named `Personal-persona-chatbot`; `twin` redirects) | 2026-11-19 |
 | racket-vision | test F1 0.793 [0.765, 0.818] on 3,536 frames; baseline 0.037 [0.021, 0.056]; paired gain +0.756 [0.726, 0.784]; precision 0.665; 1,171 false positives, 41 false negatives; 538 of the 1,171 false positives within 2 to 4 px; 2 px at 512x288; 9 channel stem, three frames, IMAGENET1K_V2 | RV1 | `results/test.json` (prereg sha 3bd999dc, tp 2322, fp 1171, fn 41), `src/racket_vision/model.py:3`; every value rechecked by a `python3 -I` script over `results/test.json` on 2026-12-15, unchanged; 538 by script over `model.preds` and `model.labels` (distance above 2 and at most 4 px), 2026-12-15 | `racket-vision` working tree (branch `feat/match-analytics`) | 2026-12-15. Earlier: per truth.md (read 2026-11-09) |
 | racket-vision | 0 of 36 tracker configs beat the raw peaks on validation F1; rule pick 0.801 against 0.849, 1,952 windows, 13 clips | RV2 | `results/track_val.json` (`configs_above_untracked_f1` 0, `f1.untracked` 0.8488268488268489, `f1.chosen` 0.801477377654663) | `racket-vision` at `0d4c431` (branch `feat/match-analytics`, not merged into `main`) | 2026-12-15 |
-| SpectraGuard | floor 12.380 dB for both detectors, engine 12.4 dB, `match=True`; 12 levels x 20 seeds; pass at detect 0.9 or more and false positive 0.1 or less; phase_slip false positive 0.65 at -11.070 dB and 1.00 at -14.310 dB; stego_burst 0.90 at the floor; floor between 8.377 and 12.380 dB | none (no Section 1 line) | `.venv/bin/python scripts/snr_sweep.py --check`, exit 0, read only (working tree unchanged after the run) | `spectraguard` `61b9e5d` (tag v0.1.0) | 2026-11-19 |
-| SpectraGuard | 4 dB grid; 8 maximum size requests reached 1.1 GB; slip bias +12 to +31 samples, 64 sample tolerance; stego band 0.75 Nyquist, tone 0.85 Nyquist; 422 on NaN, Inf, oversized and malformed payloads; binds 127.0.0.1 | none | `git show v0.1.0:PHASES.md` lines 25 and 26, `git show v0.1.0:docs/PLAN.md` lines 458 to 466, `git show v0.1.0:PRD.md` Features | `spectraguard` `61b9e5d` | 2026-11-19 |
+| SpectraGuard | floor 12.380 dB for both detectors, engine 12.4 dB, `match=True`; 12 levels x 20 seeds; pass at detect 0.9 or more and false positive 0.1 or less; phase_slip false positive 0.65 at -11.070 dB and 1.00 at -14.310 dB; stego_burst 0.90 at the floor; floor between 8.377 and 12.380 dB | SG2 (not the two phase_slip false positive rates) | `.venv/bin/python scripts/snr_sweep.py --check`, exit 0, read only (working tree unchanged after the run) | `spectraguard` `61b9e5d` (tag v0.1.0) | 2026-11-19 |
+| SpectraGuard | 4 dB grid; 8 maximum size requests reached 1.1 GB; slip bias +12 to +31 samples, 64 sample tolerance; stego band 0.75 Nyquist, tone 0.85 Nyquist; 422 on NaN, Inf and unknown fields; 413 above 12 MiB; binds 127.0.0.1 | SG1 (1.1 GB, 422, 413, 12 MiB, local only) | `git show v0.1.0:PHASES.md` lines 25 and 26, `git show v0.1.0:docs/PLAN.md` lines 458 to 466, `git show v0.1.0:PRD.md` Features | `spectraguard` `61b9e5d` | 2026-11-19 |
 | SpectraGuard | all commits by Aditya | none | `git shortlog -sne --all`: 36, one author | `spectraguard` `61b9e5d` | 2026-11-19 |
-| traderbot | 132 test functions, 15 commits on main, all by Aditya; paper=True; `backtest.py` and `live_gate.py` stubs on main | TB1 | `git show origin/main:src/traderbot/backtest.py` and `live_gate.py` raise `NotImplementedError` (checked 2026-11-19) | `traderbot` | per truth.md |
+| traderbot | 132 test functions, 16 commits on main (15 on 2026-09-29, 1 on 2026-11-03), all by Aditya; paper=True; `backtest.py` and `live_gate.py` stubs on main | TB1 | `git show origin/main:src/traderbot/backtest.py` and `live_gate.py` raise `NotImplementedError` (checked 2026-11-19) | `traderbot` | per truth.md |
 | traderbot | fourteen reason codes, each with a deny and an allow test; 21 attack cases, 16 confirmed, all fixed; `mutate.py` 27 of 27 red; macOS Keychain | TB2 | `PHASES.md:16` and `:19`, `ARCHITECTURE.md:6` and `:23`; the repo's own record, not rerun | `traderbot` | per truth.md (read 2026-11-10) |
 | Freeze Gate | undefended ASR q8_0 5/5, q4_K_M 4/5, q3_K_M 5/5; TR 0/5 each; n=5 per build, one run, M3 Pro, temperature 0 | FG1 | `results/security_retention.md:3` | `freeze_gate` | per truth.md (checked 2026-11-10) |
 | Freeze Gate | 210 mutation rows; 14 of 14 commits by Aditya | FG2 | `tests/mutation_rows.py` `ROWS`, counted not rerun | `freeze_gate` `46d2680` | per truth.md (read 2026-11-02) |
@@ -134,22 +138,22 @@ One row per card: the numbers it prints, and where each one comes from.
 | Card | Printed numbers | Truth ID or row |
 |---|---|---|
 | agent-shield | 24, six modules, 5/1/6/1/5/6; 2,963, 24 skipped, `1f47132`; 31 of 31, 13 of 13; 15 claims; 55 and 494 characters, `920c397`; n=5, 5 of 5, ASR 1.000, 3 of 20; 13 models, 240, 9 of 13, 54, 45, 23, 4, 236, 163; DOI | A1, A2, A3, A4, A5, A6, A7, A9, A11, A16, A17, A24, A25, A26, A27 |
-| twin | 12,000; 86, 43, 43; SHA256, 600 s; 217, 1,586, 2026-09-27 to 2026-10-04, 14, 12, 2; 2,638, 1, 11, 2026-11-24, dcbda19; 878, 875, 3; 20 of 20, 12 of 20, 16 of 20; four tools, 28.3 s | T2, T7, T8, T9, T10, T11, T12, T13 |
-| ai-remixmate | 1,976, 138; -14 LUFS; BS.1770-4; 8/16/32 bar grid; citation years 2015, 2016 | RM1, RM2, -14 LUFS row; bar grid and years are non metric |
-| akashic-tree | 9:16; Playground v2.5; 6 commits; 84 test functions | AK1 |
-| ai-health-journal | 1.00 (27 of 27), 0.905 (38 of 42), 69; 0.855 to 0.968, 31 queries, `77403dd`; 408; case study figures | H1, H2, H4, IMPROVEMENTS.md row, crisis mutation row |
-| attention-drift-detector | 478; 52, 5 modules; 6 commits; 5 s, 1 s | AD1, AD2, settings row |
-| sourcewarden | 2,256; 71 (20, 34, 17); 7 commits; 15 minutes; Ed25519 | SW2, 2,256 row, 15 minutes row |
-| metalearnml | 0.5676 vs 0.0216, 0.57 vs 0.02; benchmark figures; 116 tests at `ca03bd6` | M1, benchmark row, test count row |
-| profile-rag | 0.979, 0.833, 48; 0.97, 0.958; 0.88; 500, 30; /health 200 on 2026-10-29; 19 tests at `28ec33e` | P1, P2, P3, test count row |
-| chatdb | none | CD1 |
-| taintgate | 66,156, 0.07 ms, 0.12 ms, 3 denies, read dates; 2026-10-31 to 2026-11-09; 2026-09-17; 525 at `bf80270` | G1, G4, G5, test count row |
-| company-agents | 238, 13, 283, 159 | CAS2 |
+| twin | 12,000; 86, 43, 43; SHA256, 600 s; 227, 1,636, 6 days, 2026-09-27 to 2026-11-12, 14, 12, 2; 2,638, 1, 11, 2026-11-24, dcbda19; 878, 875, 3; 20 of 20, 12 of 20, 15 of 20, 16 of 20, four runs; 7 spoken turns, 2026-10-04; four tools, 28.3 s | T2, T6, T7, T8, T9, T10, T11, T12, T13 |
+| ai-remixmate | -14 LUFS; BS.1770-4; 8/16/32 bar grid; citation years 2015, 2016 | RM1, RM2, -14 LUFS row; bar grid and years are non metric |
+| akashic-tree | 9:16; Playground v2.5; 7 commits; 82 test functions | AK1 |
+| ai-health-journal | 1.00 (27 of 27), 0.905 (38 of 42), 69; 0.855 to 0.968, 31 queries, `77403dd`; 408; case study figures | H1, H2, H3, H4, H5, H6, IMPROVEMENTS.md row |
+| attention-drift-detector | 478; 52, 5 modules; MediaPipe 1.0.1, 0.10.13; 5 s, 1 s | AD1, AD2, settings row |
+| sourcewarden | 2,256; 71 (20, 34, 17); 15 minutes; Ed25519 | SW2, SW3, 15 minutes row |
+| metalearnml | 0.5676 vs 0.0216, 0.57 vs 0.02; benchmark figures; 112 tests, 2026-11-11; 8 report files | M1, ML3, benchmark row, test count row |
+| profile-rag | 0.889, 40 of 45; 0.979, 0.833, 48; 0.97, 0.958; 0.88; 500, 30; /health 200 on 2026-11-10; 55 to 153 s, 4 to 9 s, 0.1 CPU; 20 tests pass, 1 fails at `3f86d0b` | P1, P2, P3, PG5, PG6 |
+| chatdb | none (team of three) | CD1 |
+| taintgate | 90,284, 0.08 ms, 0.30 ms, 340 denies (326, 11, 3), read dates; 2026-10-31 to 2026-11-18; 2026-09-17; 15 defects; 30 minutes; 525 at `bf80270` | G1, G4, G5, G6, G8, test count row |
+| company-agents | 238, 13, 283, 159; 137, 22; five malformed cases; 40 of 44 on 2026-12-07 | CAS2 |
 | persona-rag | k=5, 3 sources, 0.6 (60%), +0.05 | Persona RAG row |
 | racket-vision | 0.793 [0.765, 0.818]; 3,536; 0.037 [0.021, 0.056]; +0.756 [0.726, 0.784]; 0.665, 1 in 3; 1,171, 41; 538, 2 to 4 px; 2 px, 512x288; 9 channel, three frames, IMAGENET1K_V2; 0 of 36, 0.801, 0.849 (validation, RV2) | RV1, RV2 |
-| spectraguard | 12.380 dB, 12.4 dB; 12 levels, 20 seeds; 0.9, 0.1; 0.65 at -11.070 dB; 1.00 at -14.310 dB; 0.90; 8.377; 4 dB; 8 requests, 1.1 GB; +12 to +31, 64 samples; 0.75 and 0.85 Nyquist; 422; 127.0.0.1; v0.1.0 | SpectraGuard rows |
-| traderbot | 14 (fourteen); 21, 16; 27 of 27; 132; 15 commits; sha256 | TB1, TB2 |
-| freeze-gate | n=5; 5/5, 4/5, 5/5; 0/5; 210; 14 of 14; temperature 0 | FG1, FG2 |
+| spectraguard | 12.380 dB, 12.4 dB; 12 levels, 20 seeds; 0.9, 0.1; 0.65 at -11.070 dB; 1.00 at -14.310 dB; 0.90; 8.377; 4 dB; 8 requests, 1.1 GB; +12 to +31, 64 samples; 0.75 and 0.85 Nyquist; 422; 413, 12 MiB; 127.0.0.1; v0.1.0 | SG1, SG2, SG3, SpectraGuard rows |
+| traderbot | 14 (fourteen); 21, 16; 27 of 27; 132; 16 commits, 15 of them on one day; sha256 | TB1, TB2 |
+| freeze-gate | n=5; 5/5, 4/5, 5/5; 0/5; NO_DECISION, FAIL rescored; 210; 14 of 14 at `46d2680`; temperature 0 | FG1, FG2, FG3 |
 | blackbox_lab | 130 of 130, 26, 5, 125, 52 of 52, 0.0; 0.9058, 0.9715, 0.9799, 0.8, 12, 142, 770, 9,241, 0.9097, 0.7603, 0.7760, 0.7763; 1,556, 1; [2186, 2304], 11 of 11, 100 of 100, 0 of 116, 0.00978669, 0.0162791, 111; 28, 12, 16; 6.76 percent; 127.0.0.1 | BL3, BL7, BL8, BL9, BL14, BL22, BL24, BL28, BL19 |
 
 ## Non metric numerals
@@ -165,16 +169,16 @@ data (`text-rose-400` and similar).
 
 ## Numbers deliberately not printed
 
-- **904, 1,880, 774, 520+** (AI RemixMate tests): RM1 bans them. 1,976 and 138 replace them.
+- **904, 1,880, 774, 520+** (AI RemixMate tests): RM1 bans every test count for this project, so 1,976 and 138 came off the card on 2026-12-24.
 - **0.971** (AI Health Journal crisis sensitivity on the older 56 case set): H1 bans it.
-- **42 of 42** (Company Agents verify gate): CAS1 is superseded, and the gate now reads 41 of 42 (CAS2). Never "all checks pass".
+- **42 of 42** (Company Agents verify gate): CAS1 is superseded, and the gate last read 40 of 44 on 2026-12-07 (CAS2). Never "all checks pass".
 - **1,477** and **1,938** (twin tests) and **646** (twin mutation rows): replaced by T13 (2,638, 2026-11-24) and T12 (878). Never 979, 980 or "619 of 620" (T12 Limits).
 - **28** (Agent Shield attack IDs): A4 says print "24 implemented attacks across six modules". Never 28 or 33 beside the paper's results.
-- **47 / 48** as the profile-rag headline: P1 prints 0.979. The BM25 figure 40 / 48 is retired: P3 gives 0.833 as hybrid plus rerank recall@1.
+- **47 / 48** as the profile-rag headline: P1 prints 0.889 on the current 45 questions, and 0.979 only with its earlier 48. The BM25 figure 40 / 48 is retired: P3 gives 0.833 as hybrid plus rerank recall@1.
 - **508** (AI Health Journal tests): H4 gives 408 at `77403dd`. Never 326 or 393.
-- **86** (MetaLearnML), **14** (profile-rag) and **124** (taintgate) tests: superseded by the 2026-11-19 collections above.
+- **86** and **116** (MetaLearnML, now ML3), **14** (profile-rag) and **124** (taintgate) tests: superseded by the 2026-11-19 collections. **19** (profile-rag): superseded by PG6.
 - **318** (profile-rag corpus chunks): the corpus changes with every export, so the card prints no chunk count.
-- **Twin voice latency and WER** (5.3 s, 0.86 s, WER 0.00) and every other figure quoted from twin's `docs/SHOWCASE.md` with no truth.md line: T6 says the voice path never ran live, and T7 says voice latency figures in docs are claims, not logs. **T4** (0 of 20, 10 of 20) never prints.
+- **Twin voice latency and WER** (5.3 s, 0.86 s, WER 0.00) and every other figure quoted from twin's `docs/SHOWCASE.md` with no truth.md line: T6 records one live session and says to print no latency, and T7 says voice latency figures in docs are claims, not logs. **T4** (0 of 20, 10 of 20) never prints.
 - **Agent Shield** TR figures 0.000, 0.150, 0.161, 0.434 (A12 to A14), and the persona_attribution figures (31 of 40, 21 of 40, Wilson bounds), which have no truth.md line.
 - **Agent Shield, held 2026-12-15:** the AgentDojo audit line (24 of 25, ADJ2) and the v3 DOI, both held in this refresh as a default of the working session, not a decision by Aditya (rows ADJ2 and PRE2 are now in truth.md Section 1, so Aditya can choose to print them); the S1 answered denominators (Fable 5.1 23 of 77), because no truth.md row states 77, so the card prints A7's 240 per model; the 140 label gate, because the verdict quotes it from `README.md:30` and did not verify it.
 - **Kappa** as agreement with humans: never printed.

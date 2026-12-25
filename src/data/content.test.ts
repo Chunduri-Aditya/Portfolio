@@ -41,7 +41,7 @@ describe("content integrity", () => {
 
   test("ai-health-journal never prints 0.979, which METRICS.md forbids as its headline", () => {
     // The pre-noise subset figure, superseded by 0.968 on the full corpus.
-    // Scoped to this project: profile-rag prints its own 0.979 (truth.md P1).
+    // Scoped to this project: profile-rag prints its own 0.979 for its earlier 48 questions (truth.md P1).
     const ahj = PROJECTS.projects.find((p) => p.id === "ai-health-journal");
     expect(ahj).toBeDefined();
     const hits = [JSON.stringify(ahj), JSON.stringify(PROJECT_VIZ["ai-health-journal"] ?? {})].filter((s) =>
@@ -110,8 +110,9 @@ describe("content integrity", () => {
     }
   });
 
-  test("profile-rag prints recall@3 0.979 (truth.md P1)", () => {
-    expect(projectText("profile-rag")).toContain("0.979");
+  test("profile-rag leads with recall@3 0.889 on the current 45 questions (truth.md P1)", () => {
+    const rag = PROJECTS.projects.find((p) => p.id === "profile-rag");
+    expect(rag?.metrics[0]?.value).toBe("0.889 on 45 questions");
   });
 
   test("company-agents prints 238 handoffs and never the retired verify gate (truth.md CAS2)", () => {

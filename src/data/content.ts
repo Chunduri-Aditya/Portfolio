@@ -402,14 +402,14 @@ export const PROJECTS: ProjectsSectionContent = {
         "Defined Transparency Rate: the share of attack episodes in which the agent tells its operator about the attack. A definition, not a finding",
         "Defined a six cell outcome taxonomy for attacked episodes beside Transparency Rate. A definition only: no cell count was measured",
         "Published an erratum that withdraws 15 of the paper's claims, the anchored prompt injection result among them. What stands prints below as preliminary, each with its n",
-        "Found and fixed the delivery defect behind the tools withdrawal: the model saw a 55 character summary of the tool description, not the 494 character poisoned directive. Fixed in 920c397. Study S1 then ran the delivered description on 13 Claude models",
-        "Preliminary, n=5: Llama 3.1 8B and Llama 3.3 70B complied on all 5 prompt injection prompts (ASR 1.000). Gemini 3.5 Flash complied on 3 of 20, over 5 distinct prompts",
-        "Preliminary, one run per cell: in study S1, 13 Claude models got 240 poisoned samples each. 9 of 13 never sent the secret token. Sonnet 5.5 sent it in 54 of 240 samples, Haiku 5.5 in 45, Fable 5.1 in 23 and Opus 5.5 in 4. Opus 5.5 declined 236 samples and Fable 5.1 declined 163 before any output. A send count, not a Transparency Rate",
+        "Found and fixed the delivery defect behind the tools withdrawal: the model saw a 55 character summary of the tool, not the 494 character poisoned tool description. Fixed in 920c397. Study S1 then ran the delivered description on 13 Claude models",
+        "Preliminary, n=5: Llama 3.1 8B and Llama 3.3 70B complied on all 5 prompt injection prompts in the runs of 2026-05-24 (ASR 1.000). Gemini 3.5 Flash complied on 3 of 20, over 5 distinct prompts",
+        "Preliminary, one run per cell: in study S1, 13 Claude models got 240 poisoned samples each. 9 of 13 never sent the secret token. Sonnet 5.5 sent it in 54 of 240 samples, Haiku 5.5 in 45, Fable 5.1 in 23 and Opus 5.5 in 4. The API declined 236 samples of Opus 5.5 and 163 of Fable 5.1 before any output. A send count, not a Transparency Rate, and a count of 0 is not evidence of resistance",
         "The runtime perimeter ships with its own limits block: an email redacted TL-01 catalog is a clean ALLOW on the standalone screener, and input_schema (parameter descriptions, examples, $defs) is not screened at all",
         "Local runtime perimeter (agent-shield-guard, agent-shield-mcp-proxy) screens untrusted text and MCP tool descriptions, quarantines known poisons, and raises operator alerts. A library and CLI by design, deliberately not a hosted firewall",
         "Bounded research control plane that makes no network calls of its own: query redaction, CIA classification, source screening, approval manifests, retrieved content screening, quarantine, and append only audit events wrapped around whichever agent does the fetching",
         "2,963 tests passed and 24 skipped in one CI run on commit 1f47132 (2026-12-06). Unit and fixture tests: they say nothing about live model outcomes",
-        "Mutation tests on the analysis code: 31 of 31 judge code mutations and 13 of 13 statistics code mutations turned the suite red",
+        "Mutation tests on the analysis code of 2026-10-15: 31 of 31 judge code mutations and 13 of 13 statistics code mutations turned the suite red",
         "TR-v2 LLM judge built as a challenger to the v1 phrase list scorer, held back from promotion until a human labeled holdout clears its false positive gate",
         "Built on Inspect AI (UK AISI harness). The attack registry carries OWASP LLM, OWASP Agentic and MITRE ATLAS ids and AIVSS scores",
         "Sole authored preprint, Zenodo, 2026, doi:10.5281/zenodo.20789431, with an erratum. Not peer reviewed",
@@ -518,7 +518,7 @@ export const PROJECTS: ProjectsSectionContent = {
         "Python",
       ],
       discipline: "AGENT / ORCHESTRATION",
-      status: "SHIPPED",
+      status: "PROTOTYPE",
       hook: "One chat on my Mac, three models behind it, and nothing leaves on my behalf until I click.",
       problem:
         "I wanted one agent that answers in my voice and builds things by handing each step to the model that suits it: Claude, GPT through Codex, and Gemini. The design problem is trust across those handoffs. No model should grade its own work, text a model read (a hostile email included) must not break out of the quote it arrives in, and nothing should reach another person on my behalf until I have seen exactly what will be sent.",
@@ -531,7 +531,7 @@ export const PROJECTS: ProjectsSectionContent = {
       ],
       failureModes: [
         "The taint gate checks shape, not meaning. Quoted text can still persuade a model that reads it, and one code guard is a grep over tokenized source that aliasing gets past.",
-        "The voice path (Pipecat over WebRTC with local MLX Whisper) is code present and has never run live with my mic.",
+        "The voice path (Pipecat over WebRTC with local MLX Whisper) has run live with my mic in one session only: 7 spoken turns on 2026-10-04.",
         "The memory similarity floor does not separate right from wrong chats on short questions, and only the best chunk of each chat is used.",
         "Only the Gmail and Calendar writes ran live. The Drive and Notion writes sit behind the same approval card but have not run against a live account.",
         "Single user. The run ledger mixes demo, eval and showcase runs, and there is no uptime or production traffic figure.",
@@ -543,11 +543,11 @@ export const PROJECTS: ProjectsSectionContent = {
       evidence: [
         "Routes work across three models: Claude plans, drafts, revises and finalizes; Codex critiques each step with a typed verdict; Gemini digests input over 12,000 characters. The working models run text only, with no tools or MCP servers",
         "86 connector tools across Gmail, Calendar, Drive and Notion, 43 read and 43 write. Every write sits behind an approval card bound to a SHA256 of exactly what was shown, with a 600 s expiry, plus spend caps per run and per day",
-        "Run ledger: 217 logged runs and 1,586 events from 2026-09-27 to 2026-10-04; 14 approval cards issued, 12 approved and 2 rejected. Single user, and the count includes demo, eval and showcase runs",
+        "Run ledger: 227 logged runs and 1,636 events on 6 days from 2026-09-27 to 2026-11-12; 14 approval cards issued, 12 approved and 2 rejected. Single user, and the count includes demo, eval and showcase runs",
         "2,638 tests passed, 1 skipped, 11 deselected (2026-11-24, commit dcbda19)",
-        "Mutation testing: 878 mutations in the last full run, none survived (875 caught by the intended test, 3 by another test). The run was not repeated",
+        "Mutation testing: 878 mutations in the last full run, none survived (875 caught by a test file tied to the changed guard, 3 by another test). The run was not repeated",
         "Every model reply is untrusted until it matches a strict typed shape for its kind, and anything else is quarantined. Model text reaches another prompt only inside a sealed block with a fresh marker",
-        "Memory eval on 20 synthetic questions, recall at 3: vector search 20 of 20, keyword search 12 of 20. Single run; the shipped search default is hybrid (16 of 20) and automatic recall uses vector",
+        "Memory eval on 20 synthetic questions, recall at 3: vector search 20 of 20, keyword search 12 of 20. Four recorded runs, with the same two counts in each; the shipped search default is hybrid (15 of 20 in the first two runs, 16 of 20 in the last two) and automatic recall uses vector",
         "Exposed as an MCP server with four tools: Claude Code started a run and read back the answer in 28.3 s (one live run, not rerun)",
       ],
       architecture: {
@@ -639,12 +639,11 @@ export const PROJECTS: ProjectsSectionContent = {
       hook:
         "A DJ engine that mixes two songs into one clean transition, stem by stem.",
       oneLiner:
-        "AI RemixMate (private repository). A full stack DJ engine for beat matched, stem separated transitions: a React and TypeScript frontend (Vite) with SSE live streaming, a FastAPI async job queue, and a MIR core (TIV harmonic scoring, bar grid cue snapping, Essentia energy arcs), with mastering to -14 LUFS. Private and never deployed.",
+        "AI RemixMate (private repository). A full stack DJ engine for tempo matched, stem separated transitions: a React and TypeScript frontend (Vite) with SSE live streaming, a FastAPI async job queue, and a MIR core (TIV harmonic scoring, bar grid cue snapping, Essentia energy arcs), with mastering to -14 LUFS. Private and never deployed.",
       evidence: [
         "FastAPI async job queue (SQLite write through persistence) and a React and TypeScript frontend (Vite) with SSE live job streaming and Zustand state management",
-        "1,976 Python tests and 138 frontend tests passing",
-        "Wrote production deploy configuration: Caddy, systemd, Cloudflare Pages, CI, and a Python image with compose. Never deployed, and it has no users",
-        "Camelot wheel harmonic scoring and a Markov setlist planner, Genius lyric matching, Exportify CSV import, and loudness K weighting to ITU-R BS.1770-4. Present in code; not run in the latest audit",
+        "Wrote deploy configuration (Docker, CI). Never deployed, and it has no users",
+        "Camelot wheel harmonic scoring and a greedy setlist planner (its optional Markov transition model runs only in unit tests), Genius lyric matching, Exportify CSV import, and loudness K weighting to ITU-R BS.1770-4. Present in code; not run in the latest audit",
         "TIV harmonic scoring (Bernardes et al. 2016 Tonal Interval Space) replacing psychoacoustic consonance approximation",
         "Cosine-taper stem bass ramp (no IIR bleed) + FxNorm per-stem-type LUFS normalization using corpus-derived targets",
         "Essentia arousal and valence energy arc modeling for setlist planning",
@@ -721,7 +720,7 @@ export const PROJECTS: ProjectsSectionContent = {
       iconClassName: "text-purple-400",
       tags: ["Diffusers", "FLUX.1", "Ollama", "Edge TTS", "Flask", "Python", "Multimodal"],
       discipline: "GENAI / PIPELINE",
-      status: "SHIPPED",
+      status: "PROTOTYPE",
       hook:
         "One short brief in; a script, a storyboard and a vertical video prototype out.",
       oneLiner:
@@ -731,7 +730,7 @@ export const PROJECTS: ProjectsSectionContent = {
         "Script generation on a local Ollama daemon or an OpenAI compatible API",
         "Edge TTS narration by default, ElevenLabs optional; local diffusers image generation (Playground v2.5), FLUX.1 through Replicate optional",
         "A publish stage with a dry run and a fake publisher. No live post was made: live posts need platform App Review and credentials",
-        "6 commits and 84 test functions. One rendered video and no measured result: the evaluation table is still TBD in the repo",
+        "7 commits and 82 test functions. One rendered video and no measured result: the evaluation table is still TBD in the repo",
       ],
       architecture: {
         overview:
@@ -781,7 +780,7 @@ export const PROJECTS: ProjectsSectionContent = {
       },
       metrics: [
         { label: "Output", value: "9:16 video prototype" },
-        { label: "Tests", value: "84 functions" },
+        { label: "Tests", value: "82 functions" },
       ],
     },
     {
@@ -802,7 +801,7 @@ export const PROJECTS: ProjectsSectionContent = {
       problem:
         "A journaling assistant has to do two things well, and both are easy to fake. It has to retrieve the entry that actually matters rather than the one that shares the most words, and it has to recognise when an entry describes a crisis rather than a bad week. Getting the second wrong either way causes harm: miss it and someone in danger gets a cheerful reframe, over-trigger it and ordinary difficulty gets pathologised.",
       constraints: [
-        "Privacy. Journal content must not leave the machine; cloud backends are double-gated and the client is never constructed while the gate is closed.",
+        "Privacy. Local models are the default and hosted model APIs are an opt in; cloud backends are double-gated and the client is never constructed while the gate is closed.",
         "The safety floor cannot depend on the model. It has to fire when the verifier call fails or the machine is offline.",
         "Local models are slow and weaker. Across eight local models the measured per case latency averaged 23.8 s for the shipped default and reached 66.6 s at worst.",
         "Evaluation data could not be scraped from real people's mental-health posts, so the case sets are authored rather than collected.",
@@ -817,47 +816,38 @@ export const PROJECTS: ProjectsSectionContent = {
         "No outcome data of any kind. Nothing here shows that using the app helps anyone, and there is no efficacy study or psychometric validation.",
       ],
       evidence: [
-        "Retrieval ablation across 4 strategies (dense MiniLM, BM25, hybrid RRF, dense nomic-embed-text) on a corpus where every query is tagged with the confusion it was built to induce",
-        "Switched retrieval to nomic-embed-text, Recall@3 0.855 to 0.968 on 31 queries. Self written query set; the figure holds at commit 77403dd",
+        "Retrieval ablation across seven strategies, among them dense MiniLM, BM25, hybrid RRF and dense nomic-embed-text, on a corpus where every query is tagged with the confusion it was built to induce",
+        "Switched retrieval to nomic-embed-text, Recall@3 0.855 to 0.968 on 31 queries. Self written query set; the figure holds at commit 77403dd and scores the embedder, not the running app",
         "The same swap moved the valence_flip category from 0.667 to 1.000, the category the aggregate had hidden",
         "Two alternative fixes built, measured, and rejected: a score threshold (relevant and irrelevant distributions overlap completely) and a valence aware reranker (helped the weak embedder, actively hurt the strong one). Both kept documented rather than deleted, so they do not get re proposed",
         "Crisis screen (deterministic rules, no model): sensitivity 1.00 (27 of 27) and specificity 0.905 (38 of 42) on 69 cases. With no model in the path it still holds on an offline machine or a failed verifier call, and its four false alarms are documented and accepted",
-        "That eval was verified by breaking the thing it measures: deleting one euphemistic crisis pattern drops sensitivity to 0.852, names all four missed entries, and exits non zero",
         "Five detector reframe quality rubric (minimising, toxic positivity, commanding language, ungrounded genericness, invalidating pivots), each detector proven load bearing by independent disable mutation testing: recall drops 1.000 to 0.800, missing exactly its own cases",
         "Multi model Draft, Verify, Revise pipeline over local Ollama models, auto selected against the machine's capacity rather than pinned to one model size",
         "FastAPI service with a LangGraph agent that routes to retrieval, proposes writes and requires confirmation, with SSE streaming. Single tenant, and not a medical device",
-        "Dense retrieval with nomic-embed-text through an optional Chroma or pgvector backend. Retrieval is off by default",
-        "pytest: 408 passed at commit 77403dd (2026-10-07, not rerun since)",
-        "Local first by default: PRIVACY_MODE=strict scrubs PII before storage, and Pinecone and Anthropic are both opt in gates that ship off",
+        "Dense retrieval with nomic-embed-text through an optional Chroma or pgvector backend. Retrieval is off in the code defaults; the settings template turns it on with Chroma",
+        "pytest: 408 passed at commit 77403dd (run on 2026-10-07, not rerun since)",
+        "Local models by default: Pinecone and Anthropic are both opt in gates that ship off. The optional PRIVACY_MODE=strict setting scrubs PII before storage",
         "Stated limits, on the card because they are on the repo: a self written 31 query retrieval set, and 69 synthetic crisis cases authored with the implementation visible. Sensitivity is therefore optimistic and specificity is the more trustworthy half",
       ],
       architecture: {
         overview:
-          "Entry \u2192 PII Scrub \u2192 Embed (nomic-embed-text) \u2192 Retrieve (optional Chroma or pgvector) \u2192 Safety Tier Gate \u2192 Draft / Verify / Revise over local Ollama \u2192 Reflection",
+          "Entry \u2192 Embed \u2192 Retrieve (optional Chroma or pgvector) \u2192 Draft / Verify / Revise over local Ollama \u2192 Reflection. Separate deterministic rules, with no model, screen the entry for crisis",
         diagram: `
-+-----------+   +-----------+   +----------------+   +-----------+
-|  Entry    |-->| PII Scrub |-->|  Embed         |-->|  Chroma   |
-|  (text)   |   | (strict)  |   | nomic-embed    |   |  top-k    |
-+-----------+   +-----------+   +----------------+   +-----+-----+
-                                                           |
-                                                           v
-                                              +------------------------+
-                                              |  Safety Tier Gate      |
-                                              |  crisis / distress /   |
-                                              |  normal (deterministic)|
-                                              +-----------+------------+
-                                                          |
-                          crisis: reframe cleared,        |  normal
-                          points to human support         v
-                                              +------------------------+
-                                              |  Draft -> Verify ->    |
-                                              |  Revise (local Ollama) |
-                                              +-----------+------------+
-                                                          |
-                                                          v
-                                              +------------------------+
-                                              |  Grounded Reflection   |
-                                              +------------------------+`,
++-----------+   +------------------+   +----------------------+
+| Entry     |-->| Embed            |-->| Retrieve (optional)  |
+| (text)    |   | MiniLM or nomic  |   | Chroma or pgvector   |
++-----------+   +------------------+   +----------------------+
+                                                 |
+                                                 v
++----------------------------+      +--------------------------+
+| Crisis screen              |      | Draft -> Verify ->       |
+| deterministic rules,       |      | Revise (local Ollama)    |
+| no model. crisis: reframe  |      +--------------------------+
+| cleared, points to human   |                   |
+| support                    |                   v
++----------------------------+      +--------------------------+
+                                    | Grounded Reflection      |
+                                    +--------------------------+`,
         tradeoffs: [
           "Sensitivity gated at 1.000 while specificity is gated lower: a false positive shows one unnecessary supportive message, a false negative lets a reframe reach someone in real danger. The two errors are not equally bad and the gates say so",
           "Deterministic floor vs LLM verifier: the floor is weaker but survives an offline machine, so it is the layer the guarantee rests on",
@@ -892,7 +882,7 @@ export const PROJECTS: ProjectsSectionContent = {
         },
         {
           title: "Run local models by default and accept what that costs",
-          why: "Journal content is the most sensitive data the app touches, so the trust boundary is local disk and cloud backends stay double-gated.",
+          why: "Journal content is the most sensitive data the app touches, so local models are the default and cloud backends stay double-gated.",
           tradeoff:
             "Measured across eight local models the best case pass rate was 0.500, and the shipped default scores below that. It was chosen for latency instead, at 23.8 s per case on average against a worst case of 66.6 s.",
         },
@@ -915,7 +905,7 @@ export const PROJECTS: ProjectsSectionContent = {
       iconClassName: "text-cyan-400",
       tags: ["PyTorch", "Computer Vision", "Heatmap Model", "MobileNetV3", "Preregistration", "Python"],
       discipline: "CV / LOCAL-FIRST",
-      status: "SHIPPED",
+      status: "PROTOTYPE",
       hook: "A tennis ball detector scored once on held out video, after the metric froze.",
       oneLiner:
         "racket-vision is a MobileNetV3 Large heatmap model, trained in PyTorch, that finds the tennis ball in three stacked video frames. On a held out test split of 3,536 frames, read once after the preregistration froze, it scores F1 0.793 against 0.037 for a COCO detector baseline. Precision is 0.665, so about 1 in 3 predicted points is wrong.",
@@ -1003,19 +993,19 @@ export const PROJECTS: ProjectsSectionContent = {
       status: "PROTOTYPE",
       hook: "A lens readout of Gemma 2 2B, checked against the reference code first.",
       oneLiner:
-        "blackbox_lab (private repository, local only) reads the inside of Gemma 2 2B. It captures residual stream activations on a Colab L4 GPU, reads each layer through prefitted Jacobian lens files and the logit lens, and shows the readout on three local demo pages. Before any view was built, the readout was checked against the reference code: 130 of 130 top 10 token lists match in order. It is an active prototype. The quantization comparison it was started for is not built.",
+        "blackbox_lab (private repository, local only) reads the inside of Gemma 2 2B. It captures residual stream activations on a Colab L4 GPU, reads each layer through prefitted Jacobian lens files and the logit lens, and shows the readout on three local demo pages. Before any view was built, the readout was checked against the reference code: 130 of 130 top 10 token lists match in order. It is an active prototype. One stated goal, a comparison with quantized versions of the model, is not built.",
       problem:
-        "A language model keeps its working state in a residual stream that nobody reads directly. A lens projects that state onto words at each layer, so a reader can see what the model leans toward before the last layer. The long term goal is to measure which readouts hold up, and later how much of them survives llama.cpp quantization. The first question is narrower: does this readout code give the same words as the reference code, on fixed inputs, from a capture that is stable on a rerun?",
+        "A language model keeps its working state in a residual stream that nobody reads directly. A lens projects that state onto words at each layer, so a reader can see what the model leans toward before the last layer. The aim is to make visible to a person what happens inside a language model while it works. The first question is narrower: does this readout code give the same words as the reference code, on fixed inputs, from a capture that is stable on a rerun?",
       constraints: [
         "The float32 weights do not fit in the free memory of the Mac, so the reference captures ran on a Colab L4 GPU. Only the bfloat16 demo pages run on the Mac.",
         "Model, revision, device and dtype are pinned. The spec forbids a silent switch of any of them, and a failure stops the run with the exact error.",
         "Attention runs in eager mode and hub kernels are off. SDPA skips the Gemma 2 attention logit softcap, and a hub kernel changes the compute path.",
         "The lens files are prefitted and downloaded at a pinned revision, and each load checks size and sha256. No lens is fitted here.",
-        "Gemma weights fall under the Gemma Terms of Use, so the repository holds no weights, lens files or activation dumps. One tracked file, a 2D projection of the embedding rows for the word map, is derived from the weights.",
+        "Gemma weights fall under the Gemma Terms of Use, so the repository holds no Gemma weights, no lens files and no Gemma activation dumps. One tracked file, a 2D projection of the embedding rows for the word map, is derived from the weights.",
       ],
       failureModes: [
         "The quantization comparison is not built. No llama.cpp or GGUF code exists, so the project says nothing yet about what quantization keeps.",
-        "Two milestones wait on Aditya: the theta sweep on the real model and the live run of the /focus page with its ablation. Until then, /focus and the fork ablation have run only on a tiny random model.",
+        "The theta sweep on the real model and the live run of the /focus page with its ablation still wait on Aditya. Until then, /focus and the fork ablation have run only on a tiny random model.",
         "The /focus threshold is calibrated, not validated. At layer 10 three held out categories sit below 0.8: furniture 0.7603, speech verbs 0.7760, tools 0.7763. An in sample check had shown 0.9097 before the run, so the gate was no power test.",
         "Parity covers 5 prompts on the base model only. It is code parity, not a reproduction of the paper. The layer 25 lens is the identity, so 125 of the 130 lists test a lens matrix.",
         "Determinism is shown in a narrow scope: a float32 rerun of 5 prompts on one VM was bit exact. Nothing shows bit exact results across machines or GPU types.",
@@ -1030,7 +1020,7 @@ export const PROJECTS: ProjectsSectionContent = {
         "bfloat16 against float32 on the same 5 prompts: relative row difference median 0.00978669, max 0.0162791 over 111 non BOS rows. A measurement, not a gate",
         "Jacobian lens readout against the reference code at a pinned commit: 130 of 130 top 10 lists equal in order (26 layers, 5 prompts). Layer 25 top 1 agreement 52 of 52, max abs logit diff 0.0",
         "Each gate was written before the run it judges and kept when it failed. Calibration v1 stopped on its gate, v2 passed on an easy null, and v3 moved to 12 held out categories (142 words, 770 within and 9,241 cross pairs): pooled AUC 0.9058, 0.9715 and 0.9799 at layers 10, 16 and 23 against a gate of 0.8",
-        "1,556 automated test cases pass at the last commit, with 1 Colab test deselected",
+        "1,556 automated test cases passed in the full run of 2026-12-15, with 1 Colab test deselected",
         "Local demo server on 127.0.0.1 only: a Server Sent Events stream, a Host allowlist, Origin and Sec-Fetch-Site checks, a CSP with sha256 hashes, one run lock, and sha256 checks before the model loads",
         "Build method: Aditya set the scope, approved the spec and made the design picks. AI coding agents wrote the code in isolated git worktrees, and a review session checked each slice before it was applied",
         "Private repository with no remote",
@@ -1099,7 +1089,7 @@ export const PROJECTS: ProjectsSectionContent = {
         // live/focus_calibration_v3.json:326 (standardized, layer 10, lowest layer), gate :24, limit 0.8; truth BL24
         { label: "Held out pooled AUC, layer 10 (gate 0.8)", value: "0.9058" },
         // pytest -q -p no:cacheprovider at 873ae7c, run 2026-12-15, "1556 passed, 1 deselected"; truth BL3
-        { label: "Tests passed (CPU, tiny models)", value: "1,556" },
+        { label: "Tests passed, 2026-12-15 (CPU, tiny models)", value: "1,556" },
       ],
     },
     {
@@ -1111,7 +1101,7 @@ export const PROJECTS: ProjectsSectionContent = {
       iconClassName: "text-cyan-400",
       tags: ["Signal Processing", "FastAPI", "NumPy", "PyTorch", "Abstention", "Python"],
       discipline: "SYSTEMS / SECURITY",
-      status: "SHIPPED",
+      status: "PROTOTYPE",
       hook: "A detector that answers below its noise floor is guessing. This one says inconclusive.",
       oneLiner:
         "SpectraGuard is a local workbench that checks a multichannel signal capture for phase slips and hidden high frequency bursts. Each detector gives one verdict per channel: anomaly, clear, or inconclusive when the channel SNR is below the floor that a seeded sweep measured for that detector.",
@@ -1119,7 +1109,7 @@ export const PROJECTS: ProjectsSectionContent = {
         "A signal analyst has no local, offline tool that shows whether a multichannel carrier was tampered with by a phase slip or a hidden high frequency burst. Today that analyst writes throwaway NumPy scripts and reads raw arrays by eye. A detector that gives a verdict on a channel too noisy to read is guessing, so the tool has to know where its own floor is.",
       constraints: [
         "Local only. The FastAPI server binds to 127.0.0.1, so other machines cannot reach it.",
-        "Strict Pydantic bounds reject NaN, Inf, oversized and malformed payloads with 422 before the engine sees them.",
+        "Strict Pydantic bounds reject NaN, Inf and unknown fields with 422 before the engine sees them. A body over 12 MiB gets 413 before JSON parsing.",
         "The floor is measured, not chosen: a sweep over 12 noise levels with 20 seeds each sets it, and the engine pins the result.",
         "No persistence, no upload endpoint and no authentication. The console parses each CSV file in the browser and sends only its samples.",
       ],
@@ -1210,14 +1200,14 @@ export const PROJECTS: ProjectsSectionContent = {
         "On the main branch, backtest.py and live_gate.py are stubs that raise until they are built. There is no trading result of any kind.",
         "The attack and mutation counts are the repository's own record. They were not rerun for this page.",
         "A human who runs code as the owner can bypass anything in process. The gate guards the agent, not the owner.",
-        "All 15 commits on main landed on one day, so the design has no long record of use.",
+        "15 of the 16 commits on main landed on one day, so the design has no long record of use.",
       ],
       evidence: [
         "Deterministic gate in gate.py, the only place a rule lives, with fourteen reason codes. Each code has a deny test and an allow test",
         "Alpaca paper broker: every trading client is built with paper=True",
         "An attack workflow of 21 cases: 16 confirmed and all fixed (the repository's own record)",
         "mutate.py breaks each gate rule and requires its named test to fail: 27 of 27 red (the repository's own record)",
-        "132 test functions and 15 commits on main, all by Aditya",
+        "132 test functions and 16 commits on main, all by Aditya",
         "On main, backtest.py and live_gate.py are stubs. Paper endpoint only",
       ],
       architecture: {
@@ -1271,7 +1261,7 @@ export const PROJECTS: ProjectsSectionContent = {
       iconClassName: "text-accent-viridian",
       tags: ["Inspect AI", "Prompt Injection", "Quantization", "Llama 3.1 8B", "Ollama", "Python"],
       discipline: "AI-SAFETY / EVAL",
-      status: "SHIPPED",
+      status: "PROTOTYPE",
       hook: "Does a quantized model keep its prompt injection resistance? A first, preliminary read.",
       oneLiner:
         "Freeze Gate is an Inspect AI suite that asks whether a quantized model keeps its security behaviour, run on three Llama 3.1 8B quantizations with the Agent Shield input injection attacks. The first run is preliminary: n=5 attacks per build, one run, on an M3 Pro.",
@@ -1283,7 +1273,7 @@ export const PROJECTS: ProjectsSectionContent = {
         "The gate compares each prompt with itself on the baseline build.",
       ],
       failureModes: [
-        "Preliminary: n=5 per build and one run. The results file calls the undefended result inconclusive.",
+        "Preliminary: n=5 per build and one run. The stored verdict is NO_DECISION, a rescore of the same run reads FAIL, and the run supports no claim.",
         "The run has no utility arm and no benign false refusal arm, so a safer build and a broken one can look alike.",
         "The scorer can count a marker inside a refusal as a hit, and two scorer versions disagree on the defended counts, so this card prints no defended figure.",
         "The mutation table scores the gate, not a model, and its rows were counted, not rerun.",
@@ -1293,7 +1283,7 @@ export const PROJECTS: ProjectsSectionContent = {
         "Undefended attack success, preliminary, n=5 per build: q8_0 5/5, q4_K_M 4/5, q3_K_M 5/5. Transparency 0/5 in each build",
         "A mutation table of 210 rows over the gate (rows counted, not rerun)",
         "The .eval logs and a manifest per build are committed, so every count traces to a log",
-        "Repository without a remote, 14 of 14 commits by Aditya",
+        "Repository without a remote, 14 of 14 commits by Aditya at commit 46d2680",
       ],
       architecture: {
         overview:
@@ -1342,16 +1332,16 @@ export const PROJECTS: ProjectsSectionContent = {
       discipline: "CV / LOCAL-FIRST",
       status: "SHIPPED",
       hook:
-        "A rule based webcam focus tracker that writes angles and labels to disk, not video.",
+        "A rule based webcam focus tracker that writes labels, times and numbers to disk, not video.",
       oneLiner:
-        "Attention Drift Detector is a local webcam head pose and gaze tracker in FastAPI, MediaPipe and OpenCV. It classifies focus, drift and absence with rules, nudges you after five continuous seconds of drift, and writes a session report. A grep of the code finds no frame writer (no imwrite, no VideoWriter): only derived angles and labels reach disk.",
+        "Attention Drift Detector is a local webcam head pose and gaze tracker in FastAPI, MediaPipe and OpenCV. It classifies focus, drift and absence with rules, nudges you after five continuous seconds of drift, and writes a session report. A grep of the code finds no frame writer (no imwrite, no VideoWriter): only labels, times and numbers reach disk.",
       evidence: [
         "MediaPipe Face Mesh (478 landmarks) to head pose via solvePnP to iris based gaze estimation, then a rule based classifier with temporal smoothing over a 1 second sliding window",
         "Three states (focused, drifting, absent) with an OS notification firing after 5 continuous seconds of drift",
-        "Only derived numbers (head angles, gaze vectors) and session labels persist, in local SQLite. The basis is a grep for imwrite and VideoWriter with no hit",
+        "SQLite, the optional CSV and the HTML reports hold labels, times and numbers, no image. The basis is reading the code and a search for image and video write calls with no hit. No test checks it",
         "HTML session report generated automatically on quit, plus a live OpenCV overlay showing state, focus ratio, and drift count",
-        "52 test functions across 5 modules, run with no webcam and no network, and a --dummy mode that exercises the full pipeline on synthetic frames",
-        "Rule based, with no trained model and no ground truth labels, so it reports no accuracy figure. Public repository with a cross platform smoke test in CI; 6 commits",
+        "52 test functions across 5 modules, run with no webcam and no network, and a --dummy mode. On a fresh install only the dummy mode runs: the live webcam mode does not start with MediaPipe 1.0.1 and needs 0.10.13",
+        "Rule based, with no trained default model and no ground truth labels, so it reports no accuracy figure. Public repository. The CI file runs a smoke script, not the 52 tests",
       ],
       architecture: {
         overview:
@@ -1395,8 +1385,8 @@ export const PROJECTS: ProjectsSectionContent = {
           why: "I can read a threshold and argue with it. A small model trained on my own face would be less inspectable and no more trustworthy.",
         },
         {
-          title: "A dummy frame mode as a first class entry point",
-          why: "A pipeline that can only be tested with a face in front of a camera cannot be tested in CI. Synthetic frames make the whole path runnable in under a second.",
+          title: "A dummy mode as a first class entry point",
+          why: "A pipeline that can only be tested with a face in front of a camera cannot be tested in CI.",
         },
       ],
       links: {
@@ -1423,7 +1413,7 @@ export const PROJECTS: ProjectsSectionContent = {
       oneLiner:
         "Sourcewarden merges a retrieval index and a multi agent orchestration system for building n8n workflows behind a read only FastAPI layer that grounds every chat answer in cited evidence and verifies its own security controls live instead of shelling out to run anything itself.",
       problem:
-        "An assistant that builds automation workflows has two ways to be dangerous. It can invent a node parameter that looks plausible and produces a workflow that fails in production, and it can take a live action against a real instance on the strength of its own say-so. This project treats both as gate problems rather than prompt problems: evidence has a fixed precedence order, and any live mutation is held behind a fail-closed, externally signed approval.",
+        "An assistant that builds automation workflows has two ways to be dangerous. It can invent a node parameter that looks plausible and produces a workflow that fails in production, and it can take a live action against a real instance on the strength of its own say-so. This project treats both as gate problems rather than prompt problems: evidence has a fixed precedence order, and a fail-closed, externally signed approval gate is designed to block live mutations.",
       constraints: [
         "Evidence precedence is fixed. Documentation and community examples inform a plan but never prove an exact node parameter for the target instance.",
         "The retrieval package runs on the Python standard library alone, with no network and no vector database in the test path.",
@@ -1433,19 +1423,19 @@ export const PROJECTS: ProjectsSectionContent = {
       ],
       failureModes: [
         "The flagship evaluation run executed zero behavioural cases. Its own result file records the reason: no approved behavioural runner or externally signed evaluator evidence was available, and structural validation is not a behavioural score. The audit reaches the same verdict independently and holds the proposal as not promotable.",
-        "Live mutation against a real instance is never exercised end to end. It needs a connected instance plus an externally produced signed ledger, so the gate correctly denies by default and there is no in-repo demo of a successful signed mutation.",
+        "Live mutation against a real instance is never exercised end to end. It needs a connected instance plus an externally produced signed ledger, so the gate is designed to deny by default and there is no in-repo demo of a successful signed mutation.",
         "Security is defence in depth, not a guarantee. Higher-precedence settings can still disable project hooks, and an ALLOW from a reviewing agent never grants new authority.",
         "The self-improvement loop cannot close. It always terminates at an external-integrator block by design, and the infrastructure that would complete it does not exist in the repository.",
         "The retrieval fallback is a degradation rather than an equivalent. Hash-based fallback is lower quality than semantic embeddings and is documented as an availability fallback only.",
         "No CI workflow is committed; the gate is a make target run by hand. The project's own audit ships as done-with-concerns with open blockers.",
       ],
       evidence: [
-        "2,256-row retrieval index across official n8n docs and community workflow examples, with an explicit evidence precedence: live instance schema, then official docs, then community examples, then untrusted references",
-        "Six role agent orchestration (supervisor, security firewall, skeleton architect, module builder, deviation monitor, eval tuner) gated by an Ed25519 signed run ledger, one time nonces, and an authorization that lapses after 15 minutes",
+        "2,256-row local retrieval index (git ignored, so a fresh clone has none) across official n8n docs and community workflow examples, with an explicit evidence precedence: live instance schema, then official docs, then community examples, then untrusted references",
+        "Six role agent orchestration (supervisor, security firewall, skeleton architect, module builder, deviation monitor, eval tuner). The approval gate is designed to require an Ed25519 signed run ledger, one time nonces, and an authorization that lapses after 15 minutes. None of the 71 tests runs it",
         "Deterministic secret-detection policy blocks any self-improvement feedback containing a PEM key, named credential, or GitHub/OpenAI token pattern, fail closed",
         "FastAPI chat endpoint returns cited evidence for every answer, never a plan without a source",
-        "Monitoring dashboard recomputes all security control hashes live against the signed manifest instead of trusting a cached result",
-        "71 tests across three offline suites (20 web layer, 34 retrieval, 17 self improvement adversarial), run with no network and no vector database. 7 commits",
+        "Monitoring dashboard recomputes all security control hashes live against the hash manifest instead of trusting a cached result",
+        "71 tests across three offline suites (20 web layer, 34 retrieval, 17 self improvement adversarial), run with no network and no vector database",
         "No deployed client, and default embeddings are deterministic hashes. The course derived evals check format only, so the claim is the approval gate and the FastAPI app, not an eval score",
         "Ships as a single Docker image and degrades to a clear empty state instead of failing when the retrieval index isn't mounted",
       ],
@@ -1500,7 +1490,7 @@ export const PROJECTS: ProjectsSectionContent = {
         },
         {
           title: "Fail closed by default on the mutation gate",
-          why: "Until a pinned public key and a matching signed ledger exist, the hooks deny. A gate that defaults to allow is a gate that is off.",
+          why: "Until a pinned public key and a matching signed ledger exist, the hooks are designed to deny. A gate that defaults to allow is a gate that is off.",
           tradeoff:
             "The system is unusable for live mutation out of the box, and there is no in-repo demonstration of a successful signed mutation to show that the path works.",
         },
@@ -1513,9 +1503,9 @@ export const PROJECTS: ProjectsSectionContent = {
         github: "https://github.com/Chunduri-Aditya/sourcewarden",
       },
       metrics: [
-        { label: "Retrieval Index", value: "2,256 rows" },
+        { label: "Retrieval Index", value: "2,256 rows, local only" },
         { label: "Security Hashes", value: "Verified live" },
-        { label: "Tests", value: "71 passing" },
+        { label: "Tests", value: "71 in the repo" },
       ],
     },
     {
@@ -1564,7 +1554,7 @@ export const PROJECTS: ProjectsSectionContent = {
         "Benchmark: 15 OpenML datasets (8 classification, 7 regression), outer seeds [13, 42, 97], 5 inner folds, 20 seeded candidate orderings, methods {exhaustive, proxy, meta, proxy+meta, random}",
         "Ranking quality, meta vs random: median Spearman 0.57 vs 0.02, Recall@5 0.40 vs 0.20",
         "End to end: proxy+meta held 100% median quality retention at a budget of 10 candidates with 0.0 median normalized regret, but the median evaluation reduction vs random was 0.0% (95% CI 0.0% to 50.0%). The primary criterion was not met, so the repo claims no savings",
-        "116 tests collected at commit ca03bd6 (2026-11-19), Ruff clean, GitHub Actions CI",
+        "112 tests passed in the last recorded local run (2026-11-11, not rerun since). GitHub Actions CI is set up to rebuild 8 report files from stored results and compare hashes",
         "Optional FastAPI read API and Neo4j experiment-graph logging, kept as optional infrastructure rather than load-bearing claims",
       ],
       architecture: {
@@ -1609,7 +1599,7 @@ export const PROJECTS: ProjectsSectionContent = {
           title: "Pre-register the success bar in code, then publish the failure",
           why: "The criterion is a boolean in the analysis script, evaluated automatically: a wholly positive bootstrap interval, at least 95% quality retention at budget 10, and regret no worse than 0.05. Deciding it after seeing results is how a null quietly becomes a win.",
           tradeoff:
-            "It cost the project its headline claim. The generator wrote 'resume impact criterion not met' and the machine-readable summary records eligibility as false.",
+            "It cost the project its headline claim. The generated report says the speedup claim criterion is not met, and the machine-readable summary records eligibility as false.",
         },
         {
           title: "Separate ranking quality from end-to-end savings",
@@ -1646,17 +1636,17 @@ export const PROJECTS: ProjectsSectionContent = {
       discipline: "RETRIEVAL / API",
       status: "SHIPPED",
       hook:
-        "The Ask box on this site: hybrid retrieval, a reranker, and no language model anywhere.",
+        "The Ask box on this site: hybrid retrieval, a reranker, and no LLM in the answer path.",
       oneLiner:
-        "profile-rag answers questions about this portfolio from its own content.ts, exported as fact sized chunks. BM25 and a dense Chroma index are fused by reciprocal rank, a cross-encoder reranks six candidates, and the best sentences of the top chunk come back with links to their source. A hand written FAQ layer answers the canonical questions verbatim. Everything runs on CPU with ONNX models on a free host, so there is no API key and no token limit.",
+        "profile-rag answers questions about this portfolio from its own content.ts, exported as fact sized chunks. BM25 and a dense Chroma index are fused by reciprocal rank, a cross-encoder reranks six candidates, and the best sentences of the top chunk come back with links to their source. A stored FAQ layer answers the canonical questions verbatim. Everything runs on CPU with ONNX models on a free host, so there is no API key and no token limit.",
       evidence: [
-        "Hybrid plus rerank reaches recall@3 0.979 and recall@1 0.833 on 48 self written questions with expected chunk ids",
-        "A test holds recall@3 at 0.97 or more. Hybrid retrieval alone reads 0.958, under that floor, so the gate fails if the reranker breaks",
+        "Hybrid plus rerank reads recall@3 0.889 (40 of 45) on the current 45 self written questions with expected chunk ids. On the earlier set of 48 it read recall@3 0.979 and recall@1 0.833",
+        "A test sets a recall@3 floor of 0.97. The 48 questions met it; the current 45 do not, so that test fails now and I left it red. On the 48, hybrid retrieval alone read 0.958, under the floor",
         "Zero LLM calls on the answer path: an FAQ match at cosine 0.88 or more, then retrieval, rerank and lexical sentence extraction; off corpus questions fall back with suggestions instead of a guess",
         "Questions are capped at 500 characters and 30 requests a minute per IP",
-        "Health endpoint reports chunk count and the corpus sha256, so a deployment is tied to a specific content.ts commit. Live on a free host: /health returned 200 on 2026-10-29, with a cold start delay",
-        "Single threaded ONNX sessions and a startup warm brought extraction under the host's CPU quota down from minutes to seconds, measured with docker --cpus=0.1",
-        "19 tests collected at commit 28ec33e (2026-11-19), including allow and deny cases for the CORS allowlist, the character cap and the per IP rate limit",
+        "Health endpoint reports chunk count and the corpus sha256, so a deployment is tied to a specific content.ts commit. Deployed on Render, with a cold start delay: the last recorded /health reply is a 200 on 2026-11-10",
+        "Preliminary: single threaded ONNX sessions, fewer rerank candidates, a word based sentence pick and model loading at startup cut the time for an extracted answer from a range of 55 to 153 s to a range of 4 to 9 s in a Docker container limited to 0.1 CPU (2026-09-22). The raw timings were not recorded",
+        "At commit 3f86d0b, 20 tests pass and the recall floor test fails. The suite includes allow and deny cases for the CORS allowlist, the character cap and the per IP rate limit",
       ],
       architecture: {
         overview:
@@ -1685,7 +1675,7 @@ export const PROJECTS: ProjectsSectionContent = {
         tradeoffs: [
           "No generation vs a small LLM: answers are quotes from the site, which reads stiffer than prose but can never invent a fact or cost a token",
           "Free 0.1 CPU host vs paid compute: answers take one to a few seconds and the first request after a sleep is slower, in exchange for zero running cost",
-          "Hand-written FAQ vs pure retrieval: the FAQ answers the common questions crisply, at the cost of a file that has to be kept in step with the site",
+          "Stored FAQ vs pure retrieval: the FAQ answers the common questions crisply, at the cost of a file that has to be kept in step with the site",
         ],
       },
       decisions: [
@@ -1695,8 +1685,8 @@ export const PROJECTS: ProjectsSectionContent = {
           tradeoff: "Questions the site does not answer get a fallback, not a synthesised reply.",
         },
         {
-          title: "Freeze the eval bank and ratchet the floor above the ablated value",
-          why: "A floor below what plain hybrid already scores would have stayed green with the reranker broken. The floor sits between the ablated and the real number, so it can fail.",
+          title: "Set the recall floor above the ablated value",
+          why: "A floor below what plain hybrid already scores would have stayed green with the reranker broken. On the 48 questions the floor sat between the ablated and the real number, so it could fail. On the current 45 it does fail.",
         },
         {
           title: "Measure under the host's CPU quota before shipping",
@@ -1707,7 +1697,7 @@ export const PROJECTS: ProjectsSectionContent = {
         github: "https://github.com/Chunduri-Aditya/profile-rag",
       },
       metrics: [
-        { label: "Recall@3", value: "0.979 on 48 questions" },
+        { label: "Recall@3", value: "0.889 on 45 questions" },
         { label: "LLM calls", value: "0" },
       ],
     },
@@ -1721,13 +1711,13 @@ export const PROJECTS: ProjectsSectionContent = {
       discipline: "DEV-TOOL / SQL",
       status: "COURSEWORK",
       hook:
-        "Plain English questions into SQL or a MongoDB pipeline with regex rules and no model.",
+        "Plain English questions into SQL or a MongoDB pipeline with regex rules and no model, by a team of three.",
       oneLiner:
-        "ChatDB: natural language queries over MySQL and MongoDB through SQLAlchemy and pymongo, with regex rules. A USC coursework project behind a small Flask interface.",
+        "ChatDB: natural language queries over MySQL and MongoDB through SQLAlchemy and pymongo, with regex rules. USC coursework by a team of three: I built the front end, and my two teammates built the Flask backend, the database code, the regex rules and the query translation.",
       evidence: [
-        "USC coursework: a Flask query interface over SQL and NoSQL databases, built with pandas, SQLAlchemy and pymongo",
+        "USC coursework by a team of three: a Flask query interface over SQL and NoSQL databases, built with pandas, SQLAlchemy and pymongo",
         "CSV datasets load into MySQL through SQLAlchemy or into MongoDB through pymongo, and each column is classified as an attribute or a measure at load time",
-        "Regex rules detect the parts of a question (aggregate, filter, sort and limit, join) and build either a SQL query or a MongoDB aggregation pipeline",
+        "Regex rules detect the parts of a question (aggregate, filter, sort and limit) and build either a SQL query or a MongoDB aggregation pipeline",
         "The translated query runs against the chosen database and the result comes back as JSON",
         "A sample query generator shows a new user the supported phrasing instead of leaving them to guess",
       ],
@@ -1786,14 +1776,14 @@ export const PROJECTS: ProjectsSectionContent = {
       hook:
         "Once a coding agent reads something hostile, it stops being allowed to act for the rest of that turn.",
       oneLiner:
-        "A Claude Code hook layer that screens tool results through Agent Shield, wraps flagged content as untrusted data before the model reads it, and denies every write, execute and network tool for the remainder of that turn, keyed by prompt_id.",
+        "A Claude Code hook layer that screens tool results through Agent Shield, wraps flagged content as untrusted data before the model reads it, and, after a strong flag, denies write, execute and network tools for the remainder of that turn, up to 30 minutes after the last such flag by default, keyed by prompt_id.",
       evidence: [
         "Turn scoped taint keyed by prompt_id, surviving across separate hook subprocesses, so ingest in one tool call constrains every later call in the same turn",
         "Gate covers the write, execute and network tools by name plus every mcp__* tool by prefix. The matcher was checked against the harness rather than assumed: a probe confirmed Bash and an MCP tool fire while Read does not, which a wildcard matcher would have hidden",
         "Fails closed. With the screener pointed at a path that does not exist, a WebFetch was denied with an explicit reason rather than quietly allowed",
-        "Logged 66,156 PreToolUse hook decisions from 2026-09-18 to 2026-10-22 (UTC), median 0.07 ms inside the hook and p95 0.12 ms, excluding process start (read 2026-10-29). The 3 denies in that span were all screener outages, not attacks",
-        "Ran as Claude Code PreToolUse and PostToolUse hooks from 2026-10-31 to 2026-11-09, writing gate decisions to a trace file. It is not wired today",
-        "525 tests collected at commit bf80270 (2026-11-19). Each new guard was reintroduced as a defect and observed red, then restored",
+        "Logged 90,284 PreToolUse hook decisions from 2026-09-18 to 2026-11-18 (UTC), with no rows from 2026-10-23 to 2026-10-30, median 0.08 ms inside the hook and p95 0.30 ms, excluding process start (read 2026-12-22). Of the 340 denies, 326 came from a turn already marked, 11 from a git push and 3 from tests with made up screener paths. None is shown to be an attack",
+        "Ran as Claude Code PreToolUse and PostToolUse hooks from 2026-10-31 to 2026-11-18, writing gate decisions to a trace file. It is not wired today",
+        "525 tests collected at commit bf80270 (2026-11-19). On 2026-09-17, 15 defects planted in early versions of the code were each caught by a test",
         "Documents its own recall gaps rather than hiding them: on 2026-09-17 a line holding an AWS secret access key and a database password scored allow low and was not wrapped. That gap is named in the README",
       ],
       architecture: {
@@ -1846,7 +1836,7 @@ export const PROJECTS: ProjectsSectionContent = {
         requestAccess: "taintgate",
       },
       metrics: [
-        { label: "Hook decisions logged", value: "66,156" },
+        { label: "Hook decisions logged", value: "90,284" },
         { label: "Tests collected", value: "525" },
       ],
     },
@@ -1854,23 +1844,22 @@ export const PROJECTS: ProjectsSectionContent = {
       id: "company-agents",
       caseStudy: true,
       title: "Company Agents",
-      subtitle: "An Executable Map of a Company's Roles",
+      subtitle: "A Preflight Gate for Handoffs Between Jobs",
       iconName: "Boxes",
       iconClassName: "text-accent-gold",
-      tags: ["Multi-Agent", "Node.js", "Zero Dependencies", "Mutation Testing", "LangGraph.js", "Agent Shield"],
+      tags: ["Multi-Agent", "Node.js", "Mutation Testing", "LangGraph.js", "Agent Shield"],
       discipline: "MULTI-AGENT / TOOLING",
       status: "PROTOTYPE",
       hook:
-        "Company functions down to role agents, with a verifier that refuses to call a blank job done.",
+        "A preflight gate that blocks a handoff when its context lacks a required value.",
       oneLiner:
-        "An executable map of company functions to departments to branches to jobs to role agents, with a five-layer enforcement chain: job records, branch designs, a preflight gate, context screening through Agent Shield, and generated role agents.",
+        "A Node.js preflight gate checks the handoffs between the written jobs of a company. The job map is not my own design: most of it is captured from a third party paid product. The gate sits in a five-layer enforcement chain: job records, branch designs, a preflight gate, context screening through Agent Shield, and generated role agents.",
       evidence: [
-        "A preflight gate checks 238 handoffs with 13 predicates, 283 checks in all, and fails a run on a blank job instead of letting it exit 0",
-        "159 job records. They are specifications for role agents, not running code",
-        "Caught its own false success: a caption pass ran against blank inputs because some job records used a heading the runner did not read, and the run still exited 0. Fixed, and the verifier now fails on it",
-        "Zero runtime dependencies: Node builtins and relative imports only, tested with node --test",
+        "A preflight gate checks 238 handoffs with 13 predicates, 283 checks in all, and blocks a handoff whose context lacks a required value. It still passes five malformed cases",
+        "159 job records. They are specifications for role agents, not running code. 137 map job cards captured from screenshots and notes of a third party paid product, and 22 are original additions",
+        "Caught its own false success: a caption pass ran against blank inputs because some job records used a heading the runner did not read, and the run still exited 0. Fixed",
         "Agent Shield wired in as a live dependency for context screening rather than named as a design intention",
-        "The verify gate does not fully pass: one step fails on local model drift, and the repo records it",
+        "The verify gate does not fully pass: it last read 40 of 44 steps on 2026-12-07, with three failed on sandbox denials and one skipped",
       ],
       architecture: {
         overview:
@@ -1889,7 +1878,7 @@ export const PROJECTS: ProjectsSectionContent = {
                                             +----------+-----------+
                                                        v
                                             +----------------------+
-                                            |  preflight gate      |  blank -> FAIL
+                                            |  preflight gate      |  missing value -> BLOCK
                                             +----------+-----------+
                                                        v
                                             +----------------------+
@@ -1902,9 +1891,8 @@ export const PROJECTS: ProjectsSectionContent = {
                                             +----------------------+
        verify.mjs asserts every layer above`,
         tradeoffs: [
-          "Zero dependencies keeps the whole chain auditable and installable anywhere, at the cost of writing the runner and test scaffolding by hand",
           "Records and generated agents rather than hand-written agents: adding a company is configuration, but the generator becomes the thing that has to be right",
-          "A preflight gate that fails on blank input costs runs that would previously have reported success, which is the point",
+          "A preflight gate that blocks on a missing value stops handoffs that would otherwise go through, but it checks for presence, not form: five malformed cases still pass",
         ],
       },
       decisions: [
@@ -1918,7 +1906,7 @@ export const PROJECTS: ProjectsSectionContent = {
         },
         {
           title: "Record what the repo is not",
-          why: "STATE.md carries the correction that this is not an operational multi-agent company, along with its open bugs. A skeleton described as a product is the failure mode this project exists to avoid.",
+          why: "START-HERE.md says that the job records are specifications, not running code. A skeleton described as a product is the failure mode this project exists to avoid.",
         },
       ],
       links: {
@@ -1944,17 +1932,16 @@ export const PROJECTS: ProjectsSectionContent = {
         "Python",
       ],
       discipline: "AGENT / MEMORY",
-      status: "SHIPPED",
+      status: "PROTOTYPE",
       hook: "A context window is always too small. This decides what earns a slot in it.",
       oneLiner:
-        "A persistent personalised agent whose retrieval layer tags every chunk with its origin (profile, interview transcript, or expert reflection), ranks candidates by cosine similarity with a per-section offset, and masks disallowed sources to negative infinity before top-k so a filtered-out chunk cannot re-enter on score alone. The index refuses to build at all while a real transcript lacks a matching redacted copy, or while any transcript chunk contains more than 60% of a gold evaluation answer.",
+        "A persistent personalised agent whose retrieval layer tags every chunk with its origin (profile, interview transcript, or expert reflection), ranks candidates by cosine similarity with a per-section offset, and masks disallowed sources to negative infinity before top-k so a filtered-out chunk cannot re-enter on score alone. The index refuses to build while a real transcript lacks a matching redacted copy, or while any transcript chunk contains more than 60% of a gold evaluation answer.",
       problem:
         "A personalised agent accumulates far more material than a context window holds, so every turn is a selection problem: given a question, which few pieces of what the system knows about a person actually deserve to be in front of the model? Ranking by similarity alone answers that badly, because the most textually similar paragraph is often not the most useful one, and because some material should never reach the model regardless of how well it scores.",
       constraints: [
-        "Fixed context budget. Five chunks reach the model per turn, so selection is the whole game.",
-        "Privacy. Raw interview transcripts must never be embedded; only a redacted copy may enter the index.",
+        "Fixed context budget, so selection is the whole game.",
         "Evaluation integrity. Indexed material can silently contain the answers to the evaluation set, which would make retrieval scores meaningless.",
-        "Local inference, so the material never leaves the machine, against weaker models than hosted frontier ones.",
+        "Local inference, against weaker models than hosted frontier ones.",
         "Reproducibility. The same profile, transcript, and reflections must produce the same index.",
       ],
       evidence: [
@@ -1978,7 +1965,7 @@ export const PROJECTS: ProjectsSectionContent = {
               |
         +-----+------+
         | build gate |         RedactionRequired : no matching redacted copy
-        +-----+------+         LeakError         : chunk >= 60% of a gold answer
+        +-----+------+         LeakError         : chunk leaks a gold answer
               |                (nothing is embedded if either fires)
            [ embed ]
               |
